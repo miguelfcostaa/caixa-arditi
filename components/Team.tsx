@@ -217,7 +217,7 @@ export function Team() {
       role: t("team.defaultRoleInv"),
       initials: "LF",
       avatarGradient: "from-amber-500 to-amber-700 ring-amber-700/30",
-      image: "/team/luis.png",
+      image: "/team/luis-ferreira.png",
       category: "Investigação & Coordenação",
       bio: {
         pt: "É licenciado em Design Interativo pela Universidade da Madeira e mestre em Tecnologias do Entretenimento pela Carnegie Mellon University. Em 2021, concluiu o Doutoramento em Média Digitais na Faculdade de Ciências e Tecnologia da Universidade NOVA de Lisboa (FCT NOVA), onde desenvolveu a Musiquence, uma plataforma que recorre a elementos como a música e a reminiscência para a estimulação cognitiva. \n\n Atualmente, é Professor na Universidade da Madeira e colabora ativamente em projetos de investigação no NeuroRehabLab e no NOVA LINCS. O seu trabalho centra-se sobretudo no desenvolvimento de jogos sérios e no estudo do seu impacto em populações clínicas, incluindo populações com condições neurológicas e psiquiátricas.",

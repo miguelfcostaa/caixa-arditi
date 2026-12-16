@@ -317,7 +317,7 @@ export function Team() {
     {
       id: "des-ux",
       name: "Juan Ponte",
-      role: t("team.defaultRoleDes"),
+      role: t("team.defaultRoleDesUX"),
       initials: "JP",
       avatarGradient: "from-cyan-500 to-cyan-800 ring-[#E06126]/20",
       image: "/team/juan-ponte.png",

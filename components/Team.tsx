@@ -327,6 +327,19 @@ export function Team() {
         en: "With a background in Interactive Media Design, Juan designed the interfaces for the turn-based strategy game “Keepers of Intheris” in 2016. In recent years, has worked across Graphic Design, Motion Graphics and Web Design. \n In the C.A.I.X.A. project, he is the UX/UI Designer, responsible for the user experience and interface design, ensuring that the digital experience is intuitive, functional, and optimized for the technology used while taking into account the proposed interactions and activities.",
       },
     },
+    {
+      id: "des-carolina",
+      name: "Carolina Luis",
+      role: t("team.defaultRoleDes"),
+      initials: "CL",
+      avatarGradient: "from-cyan-500 to-cyan-800 ring-[#E06126]/20",
+      image: "/team/carolina-luis.png",
+      category: "Design & Experiência",
+      bio: {
+        pt: "Natural da Ilha da Madeira, é licenciada em Design de Comunicação pela Faculdade de Belas Artes da Universidade do Porto e encontra-se atualmente a frequentar o mestrado em Som e Imagem, Especialização em Animação, na Escola das Artes da Universidade Católica Portuguesa. Tem experiência nas áreas de desenho conceptual de personagens, ilustração de fundos, ilustração digital e analógica e storyboarding. Tem alguma experiência profissional como um estágio de verão na Universidade da Madeira, um projeto de investigação no eGames Lab e um estágio curricular no estúdio de animação BAP, onde colaborou no filme TERMINAL. No projeto C.A.I.X.A., assume a função de Ilustradora e também Designer, contribuindo para o desenvolvimento visual e gráfico do projeto.",
+        en: "Born in the island of Madeira, she is a graduate in Communication Design from the Faculty of Fine Arts at the University of Porto and is currently pursuing a master's degree in Sound and Image, Specialization in Animation, at the School of Arts of the Portuguese Catholic University. She has experience in the areas of conceptual character design, background illustration, digital and analog illustration, and storyboarding. She has some professional experience as a summer internship at the University of Madeira, a research project at the eGames Lab, and a curricular internship at the animation studio BAP, where she collaborated on the film TERMINAL. In the C.A.I.X.A. project, she assumes the role of Illustrator and Designer, contributing to the visual and graphic development of the project.",
+      },
+    },
   ];
 
   // 5. Parceiros
@@ -435,7 +448,7 @@ export function Team() {
               {t("team.designTitle")}
             </h3>
           </div>
-          <div className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-1">
+          <div className="mx-auto grid max-w-2xl grid-cols-2 gap-6 sm:grid-cols-2">
             {designers.map((designer) => (
               <MemberCard
                 key={designer.id}

@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { unstable_rethrow } from "next/navigation";
 import type { NewsArticle } from "@/lib/newsletterData";
 import { sanitizeArticle } from "@/lib/sanitizeArticle";
 
@@ -37,6 +38,7 @@ export async function loadAllNews(): Promise<NewsArticle[]> {
           "User-Agent": "caixa-web-admin",
         },
         cache: "no-store",
+        signal: AbortSignal.timeout(8000),
       },
     );
 
@@ -49,6 +51,13 @@ export async function loadAllNews(): Promise<NewsArticle[]> {
     return (JSON.parse(content) as NewsArticle[]).map(sanitizeArticle);
   }
 
+  return loadLocalNews();
+}
+
+/**
+ * Lê as notícias do ficheiro local (incluído na imagem Docker no build).
+ */
+async function loadLocalNews(): Promise<NewsArticle[]> {
   try {
     const raw = await fs.readFile(LOCAL_JSON_PATH, "utf8");
     return (JSON.parse(raw) as NewsArticle[]).map(sanitizeArticle);
@@ -60,9 +69,24 @@ export async function loadAllNews(): Promise<NewsArticle[]> {
 
 /**
  * Fonte de dados para as páginas públicas. Rascunhos nunca são devolvidos.
+ * Se o GitHub falhar (token inválido, limite de pedidos, indisponibilidade),
+ * usa a cópia incluída na imagem para o site público nunca ficar em baixo.
+ * O painel de administração continua a usar só o GitHub, para nunca gravar
+ * por cima de dados mais recentes com uma cópia desatualizada.
  */
 export async function loadPublishedNews(): Promise<NewsArticle[]> {
-  const articles = await loadAllNews();
+  let articles: NewsArticle[];
+  try {
+    articles = await loadAllNews();
+  } catch (error) {
+    // Deixa passar os sinais internos do Next.js (ex.: renderização dinâmica).
+    unstable_rethrow(error);
+    console.error(
+      "Falha ao ler notícias do GitHub; a usar a cópia local incluída na imagem:",
+      error,
+    );
+    articles = await loadLocalNews();
+  }
 
   return articles
     .filter((article) => article.status === "publicada")

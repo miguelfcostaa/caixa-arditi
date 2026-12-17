@@ -13,8 +13,8 @@ services:
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_REPOSITORY: ${GITHUB_REPOSITORY:-miguelfcostaa/caixa-arditi}
       GITHUB_BRANCH: ${GITHUB_BRANCH:-main}
-    ports:
-      - "${APP_PORT:-3000}:3000"
+    # Sem "ports": a aplicação só é acessível através do Traefik (HTTPS).
+    # Para testes locais, use "127.0.0.1:${APP_PORT:-3000}:3000".
     networks:
       - proxy
     labels:

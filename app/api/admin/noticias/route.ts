@@ -7,6 +7,7 @@ import {
   saveNewsArticle,
 } from "@/lib/githubStorage";
 import { NewsArticle } from "@/lib/newsletterData";
+import { sanitizeArticle } from "@/lib/sanitizeArticle";
 
 export async function GET() {
   const isAuth = await isAuthenticatedAdmin();
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
     }
 
     // Normalização dos dados
-    const fullArticle: NewsArticle = {
+    const fullArticle: NewsArticle = sanitizeArticle({
       slug: articleData.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
       status: articleData.status === "rascunho" ? "rascunho" : "publicada",
       publishedAt: articleData.publishedAt || new Date().toISOString().split("T")[0],
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
           ? articleData.content.en.filter((p) => p && p.trim())
           : [],
       },
-    };
+    });
 
     const result = await saveNewsArticle(fullArticle, imageFile);
 

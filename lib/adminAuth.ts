@@ -4,15 +4,34 @@ import { cookies } from "next/headers";
 export const ADMIN_COOKIE_NAME = "caixa_admin_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 dias
 
-function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || "caixa2026admin";
+const MIN_PASSWORD_LENGTH = 12;
+const MIN_SECRET_LENGTH = 32;
+
+/**
+ * Não existem valores por defeito: sem configuração válida o painel fica
+ * bloqueado (fail closed) em vez de aceitar credenciais conhecidas.
+ */
+function getAdminPassword(): string | null {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password || password.length < MIN_PASSWORD_LENGTH) {
+    return null;
+  }
+  return password;
 }
 
-function getSessionSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    "caixa-secret-key-development-change-in-production-2026"
-  );
+function getSessionSecret(): string | null {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret || secret.length < MIN_SECRET_LENGTH) {
+    return null;
+  }
+  return secret;
+}
+
+/**
+ * Indica se ADMIN_PASSWORD e ADMIN_SESSION_SECRET estão configurados corretamente.
+ */
+export function isAdminConfigured(): boolean {
+  return getAdminPassword() !== null && getSessionSecret() !== null;
 }
 
 /**
@@ -20,14 +39,15 @@ function getSessionSecret(): string {
  */
 export function verifyAdminPassword(password: string): boolean {
   const expectedPassword = getAdminPassword();
-  const inputBuffer = Buffer.from(password);
-  const expectedBuffer = Buffer.from(expectedPassword);
-
-  if (inputBuffer.length !== expectedBuffer.length) {
+  if (!expectedPassword || !getSessionSecret()) {
     return false;
   }
 
-  return crypto.timingSafeEqual(inputBuffer, expectedBuffer);
+  // Compara resumos de tamanho fixo para não revelar o comprimento da palavra-passe.
+  const inputHash = crypto.createHash("sha256").update(password).digest();
+  const expectedHash = crypto.createHash("sha256").update(expectedPassword).digest();
+
+  return crypto.timingSafeEqual(inputHash, expectedHash);
 }
 
 /**
@@ -36,6 +56,9 @@ export function verifyAdminPassword(password: string): boolean {
 export function createSessionToken(): string {
   const timestamp = Date.now().toString();
   const secret = getSessionSecret();
+  if (!secret) {
+    throw new Error("ADMIN_SESSION_SECRET não está configurado.");
+  }
   const signature = crypto
     .createHmac("sha256", secret)
     .update(timestamp)
@@ -71,6 +94,9 @@ export function verifySessionToken(token?: string | null): boolean {
   }
 
   const secret = getSessionSecret();
+  if (!secret) {
+    return false;
+  }
   const expectedSignature = crypto
     .createHmac("sha256", secret)
     .update(timestampStr)

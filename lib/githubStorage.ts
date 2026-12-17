@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { NewsArticle } from "@/lib/newsletterData";
+import { sanitizeArticle } from "@/lib/sanitizeArticle";
 
 interface GitHubConfig {
   token?: string;
@@ -45,12 +46,12 @@ export async function loadAllNews(): Promise<NewsArticle[]> {
 
     const data = await res.json();
     const content = Buffer.from(data.content, "base64").toString("utf8");
-    return JSON.parse(content);
+    return (JSON.parse(content) as NewsArticle[]).map(sanitizeArticle);
   }
 
   try {
     const raw = await fs.readFile(LOCAL_JSON_PATH, "utf8");
-    return JSON.parse(raw);
+    return (JSON.parse(raw) as NewsArticle[]).map(sanitizeArticle);
   } catch (error) {
     console.error("Erro ao ler content/noticias.json:", error);
     throw new Error("Não foi possível ler o ficheiro local de notícias.");

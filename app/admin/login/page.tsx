@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, ArrowRight, ShieldAlert } from "lucide-react";
+import Image from "next/image";
+import { Eye, EyeOff, ArrowRight, LoaderCircle, ShieldAlert } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -46,22 +47,14 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FCFAF9] px-4 py-16">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#FCFAF9] px-4 py-14">
       {/* Logo + Identidade */}
-      <Link href="/" className="mb-10 flex flex-col items-center gap-3 transition-opacity hover:opacity-80">
-        <img src="/logo.ico" alt="Logo Projeto C.A.I.X.A." className="h-16 w-auto" />
-        <div className="text-center">
-          <h1 className="text-xl font-extrabold text-[#07213D]">
-            Painel de Administração
-          </h1>
-          <p className="mt-1 text-sm text-[#07213D]/60">
-            Projeto C.A.I.X.A.
-          </p>
-        </div>
+      <Link href="/" className="mb-12 flex flex-col items-center transition-opacity hover:opacity-80">
+        <Image src="/logo.ico" alt="Logo Projeto C.A.I.X.A." width={96} height={96} className="h-24 w-24 object-contain" priority />
       </Link>
 
       {/* Cartão de login */}
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-[516px]">
         {error && (
           <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
@@ -70,15 +63,8 @@ export default function AdminLoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-[#07213D]"
-            >
-              Palavra-passe de acesso
-            </label>
-
-            <div className="relative mt-2">
+          <div className="flex items-center gap-3">
+            <div className="relative h-12 flex-1">
               <input
                 id="password"
                 name="password"
@@ -88,13 +74,13 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-12 text-sm text-[#07213D] placeholder:text-[#07213D]/25 transition-colors focus:border-[#F85308] focus:outline-hidden focus:ring-2 focus:ring-[#F85308]/20"
+                className="block h-12 w-full rounded-xl border border-slate-200 bg-white px-5 pr-12 text-sm text-[#07213D] placeholder:text-[#07213D]/25 shadow-sm transition-colors focus:border-[#F85308] focus:outline-hidden focus:ring-2 focus:ring-[#F85308]/20"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-4 text-[#07213D]/30 hover:text-[#07213D]/60 cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#07213D]/30 transition-colors hover:text-[#07213D]/60 cursor-pointer"
                 aria-label={showPassword ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
               >
                 {showPassword ? (
@@ -104,27 +90,19 @@ export default function AdminLoginPage() {
                 )}
               </button>
             </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#07213D] text-white shadow-sm transition-all hover:bg-[#07213D]/90 focus:outline-hidden focus:ring-2 focus:ring-[#F85308] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? (
+                <LoaderCircle className="h-5 w-5 animate-spin" />
+              ) : (
+                <ArrowRight className="h-5 w-5" />
+              )}
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#07213D] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#07213D]/90 focus:outline-hidden focus:ring-2 focus:ring-[#F85308] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? (
-              <span>A verificar...</span>
-            ) : (
-              <>
-                <span>Entrar no Painel</span>
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </button>
         </form>
-
-        <p className="mt-8 text-center text-[10px] text-[#07213D]/30">
-          Área restrita — apenas para administradores
-        </p>
       </div>
     </div>
   );

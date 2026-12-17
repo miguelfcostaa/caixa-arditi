@@ -14,7 +14,7 @@ export const translations = {
       titlePrefix: "Projeto ",
       titleHighlight: "C.A.I.X.A.",
       description:
-        "Da Consciencialização à Ação: Impacto neuropsicológico das tecnologias XR na Aprendizagem para prevenção do cancro infantil.",
+        "Da Consciencialização à Ação: Impacto neuropsicológico das tecnologias XR na Aprendizagem para prevenção do cancro.",
       btnAbout: "Conhecer o Projeto",
     },
     about: {
@@ -87,7 +87,7 @@ export const translations = {
         titlePrefix: "Project ",
         titleHighlight: "C.A.I.X.A.",
         description:
-            "From Awareness to Action: Neuropsychological impact of XR technologies in Learning for childhood cancer prevention.",
+            "From Awareness to Action: Neuropsychological impact of XR technologies in Learning for cancer prevention.",
         btnAbout: "Learn About the Project",
     },
     about: {

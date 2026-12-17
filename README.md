@@ -1,6 +1,6 @@
 # Projeto C.A.I.X.A.
 
-Website institucional dedicado à prevenção primária do cancro infantil através da literacia em saúde e de tecnologias XR.
+Website institucional dedicado à prevenção primária do cancro através da literacia em saúde e de tecnologias XR.
 
 Produção: [caixa.arditi.pt](https://caixa.arditi.pt)
 

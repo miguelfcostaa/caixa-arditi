@@ -89,7 +89,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
     articleSection: article.category.pt,
     keywords: [
       article.category.pt,
-      "prevenção do cancro infantil",
+      "prevenção do cancro",
       "literacia em saúde",
       "tecnologias XR",
     ],

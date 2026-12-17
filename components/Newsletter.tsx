@@ -91,7 +91,7 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
             <p className="text-base font-semibold text-[#07213D] sm:text-lg">
               {locale === "pt"
                 ? "Ainda não existem notícias publicadas."
-                : "There are no published news yet."}
+                : "No news has been published yet."}
             </p>
             <p className="mt-2 text-sm text-slate-500">
               {locale === "pt" ? "Volte em breve." : "Please check back soon."}
@@ -239,7 +239,7 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
                           ? "w-8 bg-[#F85308]"
                           : "w-2.5 bg-slate-300 hover:bg-slate-400"
                       }`}
-                      aria-label={`Ir para o slide ${idx + 1}`}
+                      aria-label={`${t("newsletter.goToSlide")} ${idx + 1}`}
                       aria-current={currentIndex === idx ? "true" : undefined}
                     />
                   ))}

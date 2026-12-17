@@ -15,10 +15,8 @@ export function About() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Coluna 1: Texto Informativo */}
           <div>
-            <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.1em] text-[#F85308]">
-              <span>{t("about.tag")}</span>
-            </div>
-            <h2 className="text-left text-3xl font-bold tracking-tight text-[#07213D] sm:text-4xl lg:text-justify">
+            
+            <h2 className="text-left text-3xl font-bold tracking-tight text-[#07213D] sm:text-4xl">
               {t("about.title")}
             </h2>
             <p className="mt-6 sm:mt-8 text-base leading-relaxed text-justify text-[#334155]">

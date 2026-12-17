@@ -24,7 +24,7 @@ export function Partners() {
             <Link href="https://arditi.pt/" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/arditi-logo.png"
-                    alt="ARDITI - Agência Regional para o Desenvolvimento da Investigação, Tecnologia e Inovação"
+                    alt={t("partners.arditiAlt")}
                     width={633}
                     height={672}
                     className="h-14 w-auto sm:h-16 md:h-24 object-contain opacity-90 transition-opacity hover:opacity-100"
@@ -32,12 +32,12 @@ export function Partners() {
             </Link>
           </div>
 
-          {/* NeurorehabLab */}
+          {/* NeuroRehabLab */}
           <div className="flex h-24 w-full shrink-0 items-center justify-center p-3 transition-all duration-300 hover:scale-105 md:w-auto md:p-2">
             <Link href="https://neurorehablab.arditi.pt/" target="_blank" rel="noopener noreferrer">
               <Image
                 src="/partners/neurorehablabLogo.png"
-                alt="NeurorehabLab"
+                alt="NeuroRehabLab"
                 width={704}
                 height={217}
                 className="h-12 w-auto max-w-[150px] object-contain opacity-90 transition-opacity hover:opacity-100 sm:h-14 sm:max-w-[250px] md:h-20 md:max-w-[340px]"
@@ -50,7 +50,7 @@ export function Partners() {
             <Link href="https://www.ligacontracancro.pt/" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/liga-portuguesa-contra-o-cancro-logo.png"
-                    alt="Liga Portuguesa Contra o Cancro"
+                    alt={t("partners.lpccAlt")}
                     width={842}
                     height={630}
                     className="h-18 w-auto max-w-[140px] object-contain opacity-90 transition-opacity hover:opacity-100 sm:h-20 sm:max-w-[170px] md:h-24 md:max-w-[220px]"
@@ -63,7 +63,7 @@ export function Partners() {
             <Link href="https://nlincs.web.uma.pt/" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/novalincs-logo.png"
-                    alt="MADEIRA N-LINCS - Universidade da Madeira"
+                    alt={t("partners.novaLincsAlt")}
                     width={842}
                     height={300}
                     className="h-16 w-auto max-w-[150px] object-contain opacity-90 transition-opacity hover:opacity-100 sm:h-20 sm:max-w-[180px] md:h-24 md:max-w-[220px]"
@@ -79,7 +79,7 @@ export function Partners() {
             <Link href="https://www.madeira.gov.pt/sre" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/RAM-educacao-logo.png"
-                    alt="Secretaria Regional de Educação, Ciência e Tecnologia - Região Autónoma da Madeira"
+                    alt={t("partners.educationAlt")}
                     width={993}
                     height={369}
                     className="h-24 w-auto max-w-full object-contain opacity-95 transition-opacity hover:opacity-100 sm:h-26 md:h-32"
@@ -92,7 +92,7 @@ export function Partners() {
             <Link href="https://www.madeira.gov.pt/srs" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/RAM-secretaria-logo.png"
-                    alt="Secretaria Regional de Saúde e Proteção Civil - Região Autónoma da Madeira"
+                    alt={t("partners.healthAlt")}
                     width={1000}
                     height={325}
                     className="h-20 w-auto max-w-full object-contain opacity-95 transition-opacity hover:opacity-100 sm:h-24 md:h-30"
@@ -107,7 +107,7 @@ export function Partners() {
             <Link href="https://madeira.portugal2030.pt/" target="_blank" rel="noopener noreferrer">
                 <Image
                     src="/partners/MADEIRA2030_BarraCofinan_Band_Ass_RGB_3590px.png"
-                    alt="MADEIRA 2030, da Região Autónoma da Madeira"
+                    alt={t("partners.cofinancingAlt")}
                     width={3591}
                     height={598}
                     className="h-auto max-h-20 w-[108%] max-w-none object-contain opacity-90 transition-opacity hover:opacity-100 sm:max-h-24 md:max-h-36 md:w-full"

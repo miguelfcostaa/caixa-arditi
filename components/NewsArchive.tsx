@@ -36,7 +36,7 @@ export function NewsArchive({ articles }: { articles: NewsArticle[] }) {
         <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
           {locale === "pt"
             ? "Acompanhe todas as novidades, iniciativas e eventos do Projeto C.A.I.X.A."
-            : "Follow all the latest news, initiatives and events from Project C.A.I.X.A."}
+            : "Follow all the latest news, initiatives and events from the C.A.I.X.A. Project."}
         </p>
       </header>
 
@@ -45,7 +45,7 @@ export function NewsArchive({ articles }: { articles: NewsArticle[] }) {
           <p className="text-base font-semibold text-[#07213D] sm:text-lg">
             {locale === "pt"
               ? "Ainda não existem notícias publicadas."
-              : "There are no published news yet."}
+              : "No news has been published yet."}
           </p>
           <p className="mt-2 text-sm text-slate-500">
             {locale === "pt" ? "Volte em breve." : "Please check back soon."}

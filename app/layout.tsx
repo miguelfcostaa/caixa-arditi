@@ -24,8 +24,7 @@ export const metadata: Metadata = {
   publisher: siteConfig.name,
   keywords: [
     "Projeto C.A.I.X.A.",
-    "prevenção do cancro infantil",
-    "oncologia pediátrica",
+    "prevenção do cancro",
     "literacia em saúde",
     "realidade virtual",
     "realidade aumentada",

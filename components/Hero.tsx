@@ -19,8 +19,7 @@ export function Hero() {
         <div className="max-w-2xl text-left">
           {/* Título Principal */}
           <h1 className="text-5xl font-extrabold tracking-tight text-[#07213D] sm:text-6xl md:text-7xl">
-            {t("hero.titlePrefix")}
-            <span className="text-[#F85308]">{t("hero.titleHighlight")}</span>
+            {t("hero.titleHighlight")}
           </h1>
 
           {/* Parágrafo Descritivo */}

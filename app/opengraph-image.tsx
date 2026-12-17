@@ -37,7 +37,7 @@ export default function OpenGraphImage() {
             Projeto&nbsp;<span style={{ color: "#F85308" }}>C.A.I.X.A.</span>
           </div>
           <div style={{ display: "flex", fontSize: 34, lineHeight: 1.35 }}>
-            Da Consciencialização à Ação na prevenção do cancro infantil.
+            Da Consciencialização à Ação na prevenção do cancro.
           </div>
         </div>
       </div>

@@ -16,7 +16,7 @@ const MAP_EMBED_URL = `https://www.openstreetmap.org/export/embed.html?bbox=-16.
 const MAP_LINK_URL = `https://www.openstreetmap.org/?mlat=${MAP_LATITUDE}&mlon=${MAP_LONGITUDE}#map=17/${MAP_LATITUDE}/${MAP_LONGITUDE}`;
 
 export function Footer() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -151,7 +151,9 @@ export function Footer() {
               onClick={(e) => handleNavClick(e, "inicio")}
               className="text-lg font-bold tracking-tight text-white hover:text-slate-200 transition-colors cursor-pointer"
             >
-              Projeto <span className="text-[#F85308]">C.A.I.X.A.</span>
+              {locale === "pt" && "Projeto "}
+              <span className="text-[#F85308]">C.A.I.X.A.</span>
+              {locale === "en" && " Project"}
             </Link>
           </div>
 

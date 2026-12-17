@@ -7,7 +7,7 @@ import { Locale } from "@/lib/translations";
 import { PortugalFlag, UKFlag } from "@/components/Flags";
 
 export function LanguageSelector() {
-  const { locale, setLocale } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +51,7 @@ export function LanguageSelector() {
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-[#07213D] transition-colors hover:text-[#F85308] hover:bg-slate-100/70 cursor-pointer focus:outline-hidden"
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label="Selecionar idioma"
+        aria-label={t("navbar.selectLanguage")}
       >
         <Globe className="h-4 w-4 shrink-0 text-slate-600" />
         <span className="font-bold tracking-wide">{locale.toUpperCase()}</span>

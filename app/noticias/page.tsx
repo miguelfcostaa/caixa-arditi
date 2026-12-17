@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     absolute: "Notícias e Eventos | Projeto C.A.I.X.A.",
   },
   description:
-    "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro infantil, literacia em saúde e tecnologias XR.",
+    "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro, literacia em saúde e tecnologias XR.",
   alternates: {
     canonical: "/noticias",
   },
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     alternateLocale: siteConfig.alternateLocale,
     title: "Notícias e Eventos | Projeto C.A.I.X.A.",
     description:
-      "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro infantil, literacia em saúde e tecnologias XR.",
+      "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro, literacia em saúde e tecnologias XR.",
     images: [
       {
         url: absoluteUrl("/opengraph-image"),
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Notícias e Eventos | Projeto C.A.I.X.A.",
     description:
-      "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro infantil, literacia em saúde e tecnologias XR.",
+      "Notícias, investigação, iniciativas e eventos do Projeto C.A.I.X.A. sobre prevenção do cancro, literacia em saúde e tecnologias XR.",
     images: [absoluteUrl("/opengraph-image")],
   },
 };
@@ -59,7 +59,7 @@ export default async function NewsPage() {
     "@type": "CollectionPage",
     name: "Notícias e Eventos do Projeto C.A.I.X.A.",
     description:
-      "Notícias, investigação, iniciativas e eventos sobre prevenção do cancro infantil, literacia em saúde e tecnologias XR.",
+      "Notícias, investigação, iniciativas e eventos sobre prevenção do cancro, literacia em saúde e tecnologias XR.",
     url: absoluteUrl("/noticias"),
     inLanguage: "pt-PT",
     isPartOf: {

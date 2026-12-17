@@ -10,6 +10,12 @@ import { ArticleContent } from "@/components/ArticleContent";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
+/** Há conteúdo se existir texto ou pelo menos uma imagem (ignora listas vazias e "<p></p>"). */
+function hasContent(content?: string[]) {
+  const html = (content ?? []).join("");
+  return /<img\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;/g, "").trim() !== "";
+}
+
 export function ArticleView({
   article,
   articles = [],
@@ -24,7 +30,9 @@ export function ArticleView({
 
   const title = article.title[locale] || article.title.pt;
   const date = article.date[locale] || article.date.pt;
-  const paragraphs = article.content[locale] || article.content.pt;
+  const paragraphs = hasContent(article.content[locale])
+    ? article.content[locale]
+    : article.content.pt;
 
   const otherArticles = articles.filter((a) => a.slug !== article.slug);
 

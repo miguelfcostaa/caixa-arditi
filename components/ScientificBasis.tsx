@@ -36,7 +36,7 @@ export function ScientificBasis() {
         <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
           {locale === "pt"
             ? "Trabalhos científicos e investigação de referência que estiveram na origem do Projeto C.A.I.X.A."
-            : "Scientific work and reference research that formed the basis of Project C.A.I.X.A."}
+            : "Scientific work and reference research that formed the basis of the C.A.I.X.A. Project."}
         </p>
       </header>
     </section>

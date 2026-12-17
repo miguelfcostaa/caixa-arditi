@@ -156,7 +156,7 @@ export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
           onClick={(e) => handleNavClick(e, "inicio")}
           className="group flex items-center gap-1.5 transition-opacity hover:opacity-90"
         >
-          <img src="/logo.ico" alt="Logo do Projeto C.A.I.X.A." className="h-10 w-auto sm:h-12" />
+          <img src="/logo.ico" alt={t("navbar.logoAlt")} className="h-10 w-auto sm:h-12" />
         </Link>
 
         {/* Lado Direito Desktop: Links e Seletor de Idioma */}
@@ -199,7 +199,7 @@ export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="inline-flex items-center justify-center rounded-lg p-2 text-[#07213D] hover:bg-slate-100 focus:outline-hidden cursor-pointer"
-            aria-label="Abrir menu de navegação"
+            aria-label={t("navbar.openMenu")}
           >
             {mobileMenuOpen ? (
               <X className="h-6 w-6" />

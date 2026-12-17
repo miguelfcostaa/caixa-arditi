@@ -558,7 +558,7 @@ return (
                 type="text"
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
-                placeholder="Ex: Workshop with Parents under Project C.A.I.X.A."
+                placeholder="Ex: Workshop with Parents under the C.A.I.X.A. Project"
                 className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-base font-semibold text-[#07213D] transition-colors focus:border-[#F85308] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#F85308]/20"
             />
             </div>

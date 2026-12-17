@@ -12,7 +12,7 @@ export const siteConfig = {
   name: "Projeto C.A.I.X.A.",
   shortName: "C.A.I.X.A.",
   description:
-    "Projeto de prevenção primária do cancro infantil que promove a literacia em saúde através de experiências interativas com tecnologias XR na Madeira.",
+    "Projeto de prevenção primária do cancro que promove a literacia em saúde através de experiências interativas com tecnologias XR na Madeira.",
   url: urlWithProtocol.replace(/\/$/, ""),
   locale: "pt_PT",
   alternateLocale: "en_GB",

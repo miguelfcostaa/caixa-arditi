@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Projeto C.A.I.X.A. | Prevenção do Cancro Infantil com XR",
+    absolute: "Projeto C.A.I.X.A. | Prevenção do Cancro com XR",
   },
   description: siteConfig.description,
   alternates: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: siteConfig.locale,
     alternateLocale: siteConfig.alternateLocale,
-    title: "Prevenção do Cancro Infantil com XR | Projeto C.A.I.X.A.",
+    title: "Prevenção do Cancro com XR | Projeto C.A.I.X.A.",
     description: siteConfig.description,
     images: [
       {
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Prevenção do Cancro Infantil com XR | Projeto C.A.I.X.A.",
+    title: "Prevenção do Cancro com XR | Projeto C.A.I.X.A.",
     description: siteConfig.description,
     images: [absoluteUrl("/opengraph-image")],
   },

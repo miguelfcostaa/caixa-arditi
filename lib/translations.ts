@@ -14,10 +14,11 @@ export const translations = {
       selectLanguage: "Selecionar idioma",
     },
     hero: {
-      titleHighlight: "C.A.I.X.A.",
-      description:
-        "Da Consciencialização à Ação: Impacto das Tecnologias XR na Adoção de Estilos de Vida Saudáveis.",
-      btnAbout: "Conhecer o Projeto",
+        titlePrefix: "Projeto ",
+        titleHighlight: "C.A.I.X.A.",
+        titleSuffix: "",
+        description: "Da Consciencialização à Ação: Impacto das Tecnologias XR na Adoção de Estilos de Vida Saudáveis.",
+        btnAbout: "Conhecer o Projeto",
     },
     about: {
       title: "Promoção de estilos de vida saudáveis em idade precoce: uma abordagem psicoeducativa",
@@ -90,7 +91,9 @@ export const translations = {
         selectLanguage: "Select language",
     },
     hero: {
+        titlePrefix: "",
         titleHighlight: "C.A.I.X.A.",
+        titleSuffix: " Project",
         description:
             "From Awareness to Action: Impact of XR technologies on the adoption of healthy lifestyles.",
         btnAbout: "Learn About the Project",

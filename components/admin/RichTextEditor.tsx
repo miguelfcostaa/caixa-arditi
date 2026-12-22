@@ -5,9 +5,14 @@ import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
-import { mergeAttributes } from "@tiptap/core";
+import { mergeAttributes, Node as TiptapNode } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
 import { useEffect, useRef, useState } from "react";
+import {
+  isVideoFilename,
+  MAX_VIDEO_SIZE_BYTES,
+  MAX_VIDEO_SIZE_MB,
+} from "@/lib/newsMedia";
 import {
   Bold,
   Italic,
@@ -22,6 +27,7 @@ import {
   Link2,
   Unlink,
   ImagePlus,
+  Video,
   Columns2,
   Undo,
   Redo,
@@ -54,6 +60,10 @@ const EDITOR_TRANSLATIONS = {
     unlink: "Remover Link",
     image: "Imagem",
     insertImage: "Inserir Imagem",
+    video: "Vídeo",
+    insertVideo: `Inserir Vídeo (MP4 ou WebM, até ${MAX_VIDEO_SIZE_MB} MB)`,
+    videoTooLarge: `O vídeo não pode ter mais de ${MAX_VIDEO_SIZE_MB} MB.`,
+    deleteVideo: "Eliminar vídeo",
     undo: "Desfazer",
     redo: "Refazer",
     selectedImage: "Imagem Selecionada:",
@@ -67,7 +77,7 @@ const EDITOR_TRANSLATIONS = {
     delete: "Eliminar",
     deleteTitle: "Eliminar imagem selecionada",
     promptLink: "Introduza o URL do link:",
-    uploadError: "Erro ao carregar a imagem.",
+    uploadError: "Erro ao carregar o ficheiro.",
     autoWidthTitle: "Ajustar automaticamente ao limite (50% se for lado a lado)",
     setWidthTitle: (label: string) => `Definir largura para ${label}`,
     dragToResize: "Arrastar para aumentar ou diminuir a largura",
@@ -89,6 +99,10 @@ const EDITOR_TRANSLATIONS = {
     unlink: "Remove Link",
     image: "Image",
     insertImage: "Insert Image",
+    video: "Video",
+    insertVideo: `Insert Video (MP4 or WebM, up to ${MAX_VIDEO_SIZE_MB} MB)`,
+    videoTooLarge: `The video cannot be larger than ${MAX_VIDEO_SIZE_MB} MB.`,
+    deleteVideo: "Delete video",
     undo: "Undo",
     redo: "Redo",
     selectedImage: "Selected Image:",
@@ -102,7 +116,7 @@ const EDITOR_TRANSLATIONS = {
     delete: "Delete",
     deleteTitle: "Delete selected image",
     promptLink: "Enter link URL:",
-    uploadError: "Error uploading image.",
+    uploadError: "Error uploading file.",
     autoWidthTitle: "Adjust automatically to limit (50% if side-by-side)",
     setWidthTitle: (label: string) => `Set width to ${label}`,
     dragToResize: "Drag to increase or decrease width",
@@ -184,6 +198,75 @@ const CustomImage = Image.extend({
   },
 });
 
+// Vídeo carregado no painel. No editor aparece com um botão para o eliminar.
+const NewsVideo = TiptapNode.create<{ deleteLabel: string }>({
+  name: "video",
+  group: "block",
+  atom: true,
+  draggable: true,
+
+  addOptions() {
+    return { deleteLabel: "" };
+  },
+
+  addAttributes() {
+    return { src: { default: null } };
+  },
+
+  parseHTML() {
+    return [{ tag: "video[src]" }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "video",
+      mergeAttributes(HTMLAttributes, {
+        controls: "",
+        playsinline: "",
+        preload: "metadata",
+      }),
+    ];
+  },
+
+  addNodeView() {
+    return ({ node, editor, getPos }) => {
+      const dom = document.createElement("div");
+      dom.className = "my-5";
+
+      const video = document.createElement("video");
+      video.src = node.attrs.src;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = this.options.deleteLabel;
+      removeButton.className =
+        "mx-auto mt-2 block rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer";
+      removeButton.addEventListener("click", () => {
+        const pos = getPos();
+        if (typeof pos === "number") {
+          editor
+            .chain()
+            .focus()
+            .deleteRange({ from: pos, to: pos + node.nodeSize })
+            .run();
+        }
+      });
+
+      dom.append(video, removeButton);
+
+      return {
+        dom,
+        // Deixa os controlos do vídeo e o botão funcionarem dentro do editor.
+        stopEvent: (event) => !/^(?:drag|drop)/.test(event.type),
+        ignoreMutation: () => true,
+      };
+    };
+  },
+});
+
 export function RichTextEditor({
   value,
   onChange,
@@ -191,9 +274,10 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const t = EDITOR_TRANSLATIONS[locale] || EDITOR_TRANSLATIONS.pt;
   const singleFileInputRef = useRef<HTMLInputElement>(null);
+  const videoFileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isInternalUpdateRef = useRef(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploading, setUploading] = useState<"image" | "video" | null>(null);
 
   // Estados para customização da imagem ativa
   const [selectedImagePos, setSelectedImagePos] = useState<number | null>(null);
@@ -221,6 +305,7 @@ export function RichTextEditor({
         },
       }),
       CustomImage,
+      NewsVideo.configure({ deleteLabel: t.deleteVideo }),
     ],
     content: value,
     editorProps: {
@@ -298,7 +383,7 @@ export function RichTextEditor({
     return null;
   }
 
-  // Helper para carregar uma imagem para o backend
+  // Helper para carregar uma imagem ou vídeo para o backend
   const uploadFile = async (file: File): Promise<string | null> => {
     const formData = new FormData();
     formData.append("file", file);
@@ -316,17 +401,35 @@ export function RichTextEditor({
     return null;
   };
 
-  // Upload de 1 imagem normal
-  const handleSingleImageUpload = async (
+  // Upload de 1 imagem ou vídeo (o tipo é decidido pelo ficheiro escolhido)
+  const handleMediaUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingImage(true);
+    const input = e.target;
+    const isVideo = isVideoFilename(file.name);
+
+    if (isVideo && file.size > MAX_VIDEO_SIZE_BYTES) {
+      alert(t.videoTooLarge);
+      input.value = "";
+      return;
+    }
+
+    setUploading(isVideo ? "video" : "image");
     try {
       const url = await uploadFile(file);
-      if (url) {
+      if (url && isVideo) {
+        editor
+          .chain()
+          .focus()
+          .insertContent([
+            { type: "video", attrs: { src: url } },
+            { type: "paragraph" },
+          ])
+          .run();
+      } else if (url) {
         editor
           .chain()
           .focus()
@@ -340,9 +443,11 @@ export function RichTextEditor({
           })
           .run();
       }
+    } catch {
+      alert(t.uploadError);
     } finally {
-      setUploadingImage(false);
-      if (singleFileInputRef.current) singleFileInputRef.current.value = "";
+      setUploading(null);
+      input.value = "";
     }
   };
 
@@ -617,11 +722,11 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => singleFileInputRef.current?.click()}
-          disabled={uploadingImage}
+          disabled={uploading !== null}
           className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
           title={t.insertImage}
         >
-          {uploadingImage ? (
+          {uploading === "image" ? (
             <Loader2 className="h-4 w-4 animate-spin text-[#F85308]" />
           ) : (
             <ImagePlus className="h-4 w-4 text-[#F85308]" />
@@ -632,7 +737,30 @@ export function RichTextEditor({
           ref={singleFileInputRef}
           type="file"
           accept="image/png, image/jpeg, image/webp"
-          onChange={handleSingleImageUpload}
+          onChange={handleMediaUpload}
+          className="sr-only"
+        />
+
+        {/* Botão Inserir Vídeo */}
+        <button
+          type="button"
+          onClick={() => videoFileInputRef.current?.click()}
+          disabled={uploading !== null}
+          className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
+          title={t.insertVideo}
+        >
+          {uploading === "video" ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#F85308]" />
+          ) : (
+            <Video className="h-4 w-4 text-[#F85308]" />
+          )}
+          <span className="hidden sm:inline">{t.video}</span>
+        </button>
+        <input
+          ref={videoFileInputRef}
+          type="file"
+          accept="video/mp4, video/webm"
+          onChange={handleMediaUpload}
           className="sr-only"
         />
 

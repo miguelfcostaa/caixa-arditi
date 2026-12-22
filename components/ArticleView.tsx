@@ -10,10 +10,10 @@ import { ArticleContent } from "@/components/ArticleContent";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-/** Há conteúdo se existir texto ou pelo menos uma imagem (ignora listas vazias e "<p></p>"). */
+/** Há conteúdo se existir texto ou pelo menos uma imagem ou vídeo (ignora listas vazias e "<p></p>"). */
 function hasContent(content?: string[]) {
   const html = (content ?? []).join("");
-  return /<img\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;/g, "").trim() !== "";
+  return /<(?:img|video)\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;/g, "").trim() !== "";
 }
 
 export function ArticleView({

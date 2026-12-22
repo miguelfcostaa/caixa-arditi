@@ -1,12 +1,23 @@
 import sanitizeHtml from "sanitize-html";
 import type { NewsArticle } from "@/lib/newsletterData";
+import { isVideoFilename } from "@/lib/newsMedia";
 
 /**
  * Lista de permissões alinhada com o editor TipTap (StarterKit com h2/h3,
- * Underline, Link e a imagem personalizada). Tudo o resto é removido,
+ * Underline, Link, imagem e vídeo personalizados). Tudo o resto é removido,
  * incluindo <script>, handlers on*, iframes e URLs javascript:.
  */
 const CSS_LENGTH = /^(?:auto|\d+(?:\.\d+)?(?:px|%|rem|em|vh|vw)|calc\([\d.\s%+\-*/a-z]+\))$/i;
+
+/** Só são aceites vídeos carregados no painel, nunca de outros sites. */
+const VIDEO_SRC = /^\/(?:api\/noticias\/imagens|images\/noticias)\/[a-z0-9][a-z0-9._-]*$/i;
+
+function videoTag(src = "") {
+  return {
+    tagName: "video",
+    attribs: { src, controls: "", playsinline: "", preload: "metadata" },
+  };
+}
 
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
@@ -29,6 +40,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
     "hr",
     "a",
     "img",
+    "video",
   ],
   allowedAttributes: {
     a: ["href", "target", "rel", "class"],
@@ -43,6 +55,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
       "width",
       "height",
     ],
+    video: ["src", "controls", "playsinline", "preload"],
     ol: ["start"],
   },
   allowedSchemes: ["http", "https", "mailto"],
@@ -62,7 +75,15 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
       margin: [/^[\d.\sa-z%-]+$/i],
     },
   },
+  exclusiveFilter: (frame) =>
+    frame.tag === "video" && !VIDEO_SRC.test(frame.attribs.src ?? ""),
   transformTags: {
+    // Vídeos inseridos como imagem (antes de o editor os suportar) passam a <video>.
+    img: (tagName, attribs) =>
+      isVideoFilename(attribs.src ?? "")
+        ? videoTag(attribs.src)
+        : { tagName, attribs },
+    video: (_tagName, attribs) => videoTag(attribs.src),
     a: (tagName, attribs) => ({
       tagName,
       attribs: attribs.target === "_blank"

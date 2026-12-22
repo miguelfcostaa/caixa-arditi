@@ -264,6 +264,11 @@ useEffect(() => {
 const fieldClass =
     "mt-2 block w-full rounded-lg border border-[#07213D]/25 bg-white px-3 py-2.5 text-sm text-[#07213D] focus:outline-2 focus:outline-offset-2 focus:outline-[#F85308]";
 const isPt = activeTab === "pt";
+const hasImage = Boolean(imagePreview || currentImage);
+// O botão só aparece com o rato em cima da imagem. Fica sempre à vista ao usar o
+// teclado, nos ecrãs táteis (não há "passar por cima") e quando ainda não há imagem.
+const imageButtonClass = (visible: boolean) =>
+    `inline-flex min-h-10 items-center gap-2 rounded-full bg-[#07213D] px-4 text-sm font-bold text-white transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-[#F85308] [@media(hover:none)]:opacity-100 ${visible ? "" : "opacity-0"}`;
 
 return (
     <form onSubmit={(e) => handleSubmit(e, false)}>
@@ -357,16 +362,18 @@ return (
             <span className="text-sm text-[#07213D]/70">{isPt ? datePt : dateEn || datePt}</span>
         </div>
 
-        <div className="relative mt-5 h-[190px] overflow-hidden bg-slate-200">
+        <div className="group relative mt-5 h-[190px] overflow-hidden bg-slate-200">
             <NewsImage
             src={imagePreview || currentImage}
             alt={titlePt.trim() || "Imagem da notícia"}
             className="object-cover object-center"
             unoptimized
             />
-            <label className="absolute bottom-3 right-3 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-[#07213D] px-4 text-sm font-bold text-white hover:bg-[#0d335c] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#F85308]">
-            <ImageUp aria-hidden="true" className="h-4 w-4" />
-            {imagePreview || currentImage ? "Trocar imagem" : "Escolher imagem"}
+            <label className="absolute inset-0 flex cursor-pointer items-center justify-center">
+            <span className={imageButtonClass(!hasImage)}>
+                <ImageUp aria-hidden="true" className="h-4 w-4" />
+                {hasImage ? "Trocar imagem" : "Escolher imagem"}
+            </span>
             <input
                 type="file"
                 accept="image/png, image/jpeg, image/webp"
@@ -375,20 +382,30 @@ return (
             />
             </label>
         </div>
-        <p className="mt-2 text-xs text-[#07213D]/70">
-            {imageFile
-            ? `${imageFile.name} entra quando guardar.`
-            : "Banner da notícia. PNG, JPG ou WebP, aparece cortado nesta faixa."}
-        </p>
+        {imageFile && (
+            <p className="mt-2 text-xs text-[#07213D]/70">{imageFile.name} entra quando guardar.</p>
+        )}
 
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-slate-200 sm:w-60">
+            <div className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-slate-200 sm:w-60">
             <NewsImage
                 src={ownCardImage || imagePreview || currentImage}
                 alt="Imagem pequena da notícia"
                 className="object-cover object-center"
                 unoptimized
             />
+            <label className="absolute inset-0 flex cursor-pointer items-center justify-center">
+                <span className={imageButtonClass(!ownCardImage && !hasImage)}>
+                <ImageUp aria-hidden="true" className="h-4 w-4" />
+                {ownCardImage ? "Trocar imagem" : "Escolher outra"}
+                </span>
+                <input
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                onChange={handleCardImageFileChange}
+                className="sr-only"
+                />
+            </label>
             </div>
             <div className="text-sm text-[#07213D]">
             <p className="font-semibold">Imagem pequena (opcional)</p>
@@ -399,27 +416,15 @@ return (
                 ? "Aparece nos cartões das notícias."
                 : "Aparece nos cartões das notícias. Se não escolher nenhuma, usa o banner."}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-[#07213D]/30 px-4 font-bold hover:bg-[#07213D]/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#F85308]">
-                <ImageUp aria-hidden="true" className="h-4 w-4" />
-                {ownCardImage ? "Trocar imagem" : "Escolher outra"}
-                <input
-                    type="file"
-                    accept="image/png, image/jpeg, image/webp"
-                    onChange={handleCardImageFileChange}
-                    className="sr-only"
-                />
-                </label>
-                {ownCardImage && (
+            {ownCardImage && (
                 <button
-                    type="button"
-                    onClick={removeCardImage}
-                    className="min-h-10 font-semibold underline underline-offset-4 cursor-pointer"
+                type="button"
+                onClick={removeCardImage}
+                className="mt-1 min-h-10 font-semibold underline underline-offset-4 cursor-pointer"
                 >
-                    Usar o banner
+                Usar o banner
                 </button>
-                )}
-            </div>
+            )}
             </div>
         </div>
 
@@ -506,8 +511,8 @@ return (
         <fieldset>
             <legend className="text-xl font-extrabold">Data</legend>
             <label className="mt-3 block">
-            Dia, para ordenar as notícias
             <input
+                aria-label="Dia"
                 type="date"
                 required
                 value={publishedAt}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isAuthenticatedAdmin } from "@/lib/adminAuth";
+import { getGitHubConfig, writeGitHubFile } from "@/lib/github";
 import {
   getFileExtension,
   IMAGE_CONTENT_TYPES,
@@ -67,35 +68,13 @@ export async function POST(request: Request) {
     const relativeUrl = `/api/noticias/imagens/${filename}`;
 
     // 2. Se o GitHub Token estiver ativo, comita no GitHub
-    const token = process.env.GITHUB_TOKEN?.trim();
-    const repository =
-      process.env.GITHUB_REPOSITORY?.trim() || "miguelfcostaa/caixa-arditi";
-    const branch = process.env.GITHUB_BRANCH?.trim() || "main";
-
-    if (token) {
+    if (getGitHubConfig().token) {
       try {
-        const imageGithubPath = `public/images/noticias/${filename}`;
-        const res = await fetch(
-          `https://api.github.com/repos/${repository}/contents/${imageGithubPath}`,
-          {
-            method: "PUT",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/vnd.github.v3+json",
-              "User-Agent": "caixa-web-admin",
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              message: `feat(noticias): upload ${isVideo ? "vídeo" : "imagem"} inline ${filename}`,
-              content: buffer.toString("base64"),
-              branch,
-            }),
-          },
+        await writeGitHubFile(
+          `public/images/noticias/${filename}`,
+          buffer,
+          `feat(noticias): upload ${isVideo ? "vídeo" : "imagem"} inline ${filename}`,
         );
-
-        if (!res.ok) {
-          throw new Error(`GitHub respondeu ${res.status}`);
-        }
       } catch (err) {
         // Sem a cópia no GitHub, o ficheiro perdia-se no próximo deployment.
         console.error("Erro ao comitar ficheiro no GitHub:", err);

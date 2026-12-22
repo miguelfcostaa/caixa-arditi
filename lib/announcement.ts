@@ -1,0 +1,107 @@
+/** Barra de avisos do topo do site (partilhado entre o site, o painel e o servidor). */
+export const ANNOUNCEMENT_ICONS = {
+  megaphone: "Megafone",
+  users: "Pessoas",
+  volunteer: "Voluntariado",
+  study: "Estudo",
+  news: "Notícia",
+  event: "Evento",
+  education: "Formação",
+  game: "Jogo",
+  celebration: "Celebração",
+  info: "Informação",
+  warning: "Atenção",
+  none: "Sem ícone",
+} as const;
+
+export type AnnouncementIconName = keyof typeof ANNOUNCEMENT_ICONS;
+
+export interface Announcement {
+  enabled: boolean;
+  text: { pt: string; en: string };
+  /** Opcional: página do site (/noticias), endereço https:// ou mailto:. */
+  link: string;
+  /** Cor de fundo em hexadecimal (#rrggbb). A cor do texto é calculada. */
+  color: string;
+  icon: AnnouncementIconName;
+}
+
+export const MAX_ANNOUNCEMENT_LENGTH = 140;
+
+export const DEFAULT_ANNOUNCEMENT: Announcement = {
+  enabled: false,
+  text: { pt: "", en: "" },
+  link: "",
+  color: "#07213D",
+  icon: "megaphone",
+};
+
+export function isValidColor(color: string): boolean {
+  return /^#[0-9a-f]{6}$/i.test(color);
+}
+
+/** Aceita só ligações seguras (nunca javascript:, data:, nem //outro-site). */
+export function isValidLink(link: string): boolean {
+  if (link === "" || /^\/(?![/\\])[^\s\\]*$/.test(link)) return true;
+  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(link)) return true;
+  return /^https?:\/\/[^\s]+$/i.test(link) && URL.canParse(link);
+}
+
+/** Completa o que se escreve à pressa: "www.site.pt" e "nome@site.pt". */
+function normalizeLink(link: string): string {
+  if (/^www\./i.test(link)) return `https://${link}`;
+  if (/^[^\s@/:]+@[^\s@/:]+\.[^\s@/:]+$/.test(link)) return `mailto:${link}`;
+  return link;
+}
+
+/** Lê dados desconhecidos (pedido ou ficheiro) e devolve o aviso ou um erro. */
+export function parseAnnouncement(
+  data: unknown,
+): { announcement: Announcement } | { error: string } {
+  const raw = (data ?? {}) as Partial<Record<keyof Announcement, unknown>>;
+  const text = (raw.text ?? {}) as Partial<Record<"pt" | "en", unknown>>;
+  const str = (value: unknown) =>
+    typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+
+  const announcement: Announcement = {
+    enabled: raw.enabled === true,
+    text: { pt: str(text.pt), en: str(text.en) },
+    link: normalizeLink(str(raw.link)),
+    color: str(raw.color) || DEFAULT_ANNOUNCEMENT.color,
+    icon: Object.hasOwn(ANNOUNCEMENT_ICONS, str(raw.icon))
+      ? (str(raw.icon) as AnnouncementIconName)
+      : DEFAULT_ANNOUNCEMENT.icon,
+  };
+
+  if (announcement.enabled && !announcement.text.pt) {
+    return { error: "Escreva o texto em português antes de ativar o aviso." };
+  }
+  if (
+    announcement.text.pt.length > MAX_ANNOUNCEMENT_LENGTH ||
+    announcement.text.en.length > MAX_ANNOUNCEMENT_LENGTH
+  ) {
+    return { error: `O texto não pode ter mais de ${MAX_ANNOUNCEMENT_LENGTH} caracteres.` };
+  }
+  if (!isValidLink(announcement.link)) {
+    return { error: "Link inválido. Use /noticias, https://site.pt ou um email." };
+  }
+  if (!isValidColor(announcement.color)) {
+    return { error: "Cor inválida. Use o formato #07213D." };
+  }
+  return { announcement };
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Escolhe branco ou azul-escuro, o que se ler melhor sobre a cor de fundo. */
+export function getTextColor(background: string): string {
+  const dark = "#07213D";
+  const bg = luminance(background) + 0.05;
+  return 1.05 / bg >= bg / (luminance(dark) + 0.05) ? "#FFFFFF" : dark;
+}

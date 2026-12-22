@@ -6,11 +6,18 @@ import { useRouter, usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
+import type { Announcement } from "@/lib/announcement";
 
-export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
+interface NavbarProps {
+  topOffset?: string;
+  announcement?: Announcement | null;
+}
+
+export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
@@ -141,9 +148,15 @@ export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
     { label: t("navbar.contact"), id: "contacto" },
   ];
 
+  // O aviso sai do ecrã ao fazer scroll. O cabeçalho fica colado ao topo e a
+  // margem negativa (a sua altura) deixa-o sobreposto ao conteúdo da página.
   return (
+    <>
+    {announcement && (
+      <AnnouncementBar announcement={announcement} locale={locale} />
+    )}
     <header
-      className={`fixed ${topOffset} left-0 right-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky ${topOffset} -mb-[81px] z-50 w-full transition-colors duration-300 ${
         isScrolled || mobileMenuOpen
           ? "bg-[#FCFAF9]/95 backdrop-blur-md border-b border-slate-200/60 shadow-xs"
           : "bg-transparent border-b border-transparent shadow-none"
@@ -212,7 +225,7 @@ export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
 
       {/* Menu Dropdown Mobile */}
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200/60 bg-[#FCFAF9] px-4 pt-3 pb-6 shadow-lg md:hidden">
+        <div className="absolute inset-x-0 top-full border-t border-slate-200/60 bg-[#FCFAF9] px-4 pt-3 pb-6 shadow-lg md:hidden">
           <nav className="flex flex-col space-y-2">
             {navLinks.map((link) => {
               const isActive = pathname === "/" && activeSection === link.id;
@@ -235,5 +248,6 @@ export function Navbar({ topOffset = "top-0" }: { topOffset?: string } = {}) {
         </div>
       )}
     </header>
+    </>
   );
 }

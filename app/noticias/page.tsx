@@ -3,6 +3,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { NewsArchive } from "@/components/NewsArchive";
 import { loadPublishedNews } from "@/lib/githubStorage";
+import { loadActiveAnnouncement } from "@/lib/announcementStorage";
 import { absoluteUrl, siteConfig } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +79,7 @@ export default async function NewsPage() {
           __html: JSON.stringify(collectionPageJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <Navbar />
+      <Navbar announcement={await loadActiveAnnouncement()} />
       <main className="flex-1 pb-20 pt-32 sm:pb-24 sm:pt-36">
         <NewsArchive articles={articles} />
       </main>

@@ -553,7 +553,7 @@ export function RichTextEditor({
   return (
     <div ref={containerRef} className="relative mt-2 rounded-xl border border-slate-200 bg-white shadow-xs focus-within:border-[#F85308] focus-within:ring-2 focus-within:ring-[#F85308]/20 transition-all">
       {/* Topo Flutuante (Barra de Ferramentas + Ajustes de Imagem) */}
-      <div className="sticky top-20 z-30 rounded-t-xl border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs transition-shadow">
+      <div className="sticky top-36 z-30 rounded-t-xl border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs transition-shadow">
         {/* Barra de Ferramentas WYSIWYG */}
         <div className="flex flex-wrap items-center gap-1 p-2 sm:gap-1.5">
         {/* Títulos / Estrutura */}

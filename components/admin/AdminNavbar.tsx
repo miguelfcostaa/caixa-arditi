@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,19 +22,16 @@ export function AdminNavbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-[#FCFAF9]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo + Título */}
-        <div className="flex items-center gap-3">
-          <Link href="/admin" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-            <img src="/logo.ico" alt="Logo do Projeto C.A.I.X.A." className="h-10 w-auto sm:h-12" />
-          </Link>
-          <div className="hidden sm:block">
-            <h1 className="text-base font-extrabold leading-tight text-[#07213D]">
-              Gestão de Notícias
-            </h1>
-          </div>
-        </div>
+        <Link
+          href="/admin"
+          className="flex items-center gap-3 font-bold text-[#07213D] transition-opacity hover:opacity-80"
+        >
+          <Image src="/logo.ico" alt="C.A.I.X.A." width={57} height={48} className="h-12 w-auto" unoptimized priority />
+          <h1>Administração</h1>
+        </Link>
 
         {/* Ações */}
         <div className="flex items-center gap-3 sm:gap-5">

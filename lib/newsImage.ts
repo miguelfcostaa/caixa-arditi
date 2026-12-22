@@ -1,4 +1,11 @@
+import type { NewsArticle } from "@/lib/newsletterData";
+
 const NEWS_IMAGE_PREFIX = "/images/noticias/";
+
+/** Imagem a mostrar nos cartões: a pequena, se existir, ou o banner. */
+export function getCardImage(article: Pick<NewsArticle, "image" | "cardImage">): string {
+  return article.cardImage || article.image;
+}
 
 /**
  * As imagens carregadas no admin vivem no GitHub e podem não existir no

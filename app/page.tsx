@@ -8,6 +8,7 @@ import { Newsletter } from "@/components/Newsletter";
 import { Footer } from "@/components/Footer";
 import { absoluteUrl, siteConfig } from "@/lib/siteConfig";
 import { loadPublishedNews } from "@/lib/githubStorage";
+import { loadActiveAnnouncement } from "@/lib/announcementStorage";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,10 @@ const organizationJsonLd = {
 };
 
 export default async function Home() {
-  const articles = await loadPublishedNews();
+  const [articles, announcement] = await Promise.all([
+    loadPublishedNews(),
+    loadActiveAnnouncement(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FCFAF9]">
@@ -77,7 +81,7 @@ export default async function Home() {
         }}
       />
       {/* Barra de Navegação */}
-      <Navbar />
+      <Navbar announcement={announcement} />
 
       {/* Conteúdo Principal Informativo */}
       <main className="flex-1">

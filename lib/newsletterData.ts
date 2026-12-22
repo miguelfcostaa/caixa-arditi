@@ -18,7 +18,10 @@ export interface NewsArticle {
     pt: string;
     en: string;
   };
+  /** Banner comprido, no topo da notícia. */
   image: string;
+  /** Imagem dos cartões. Sem ela, os cartões usam o banner. */
+  cardImage?: string;
   content: {
     pt: string[];
     en: string[];
@@ -50,6 +53,7 @@ const allNewsArticles: NewsArticle[] = sortByDateDesc(
       en: item.date?.en || item.date?.pt || "",
     },
     image: item.image || "",
+    cardImage: item.cardImage || undefined,
     content: {
       pt: Array.isArray(item.content?.pt) ? item.content.pt : [],
       en: Array.isArray(item.content?.en) ? item.content.en : [],

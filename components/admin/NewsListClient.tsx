@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, Eye, ExternalLink } from "lucide-react";
 import { NewsArticle } from "@/lib/newsletterData";
 import { NewsImage } from "@/components/NewsImage";
+import { getCardImage } from "@/lib/newsImage";
 
 interface NewsListClientProps {
   initialNews: NewsArticle[];
@@ -135,7 +136,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                 <div className="flex items-center gap-4">
                   <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[72px] sm:w-28">
                     <NewsImage
-                      src={article.image}
+                      src={getCardImage(article)}
                       alt={article.title.pt}
                       className="object-cover"
                       unoptimized

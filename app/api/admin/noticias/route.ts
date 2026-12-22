@@ -5,9 +5,56 @@ import {
   deleteNewsArticle,
   loadAllNews,
   saveNewsArticle,
+  type NewsImageFiles,
 } from "@/lib/githubStorage";
 import { NewsArticle } from "@/lib/newsletterData";
 import { sanitizeArticle } from "@/lib/sanitizeArticle";
+
+/** A notícia já está guardada: se isto falhar, as páginas só demoram mais a atualizar. */
+function revalidateNewsPages(slug: string) {
+  try {
+    for (const page of ["/", "/noticias", `/noticias/${slug}`, "/sitemap.xml"]) {
+      revalidatePath(page);
+    }
+  } catch (error) {
+    console.error("Erro ao atualizar as páginas de notícias:", error);
+  }
+}
+
+/** Preenche os campos em falta e limpa o HTML. */
+function normalizeArticle(
+  data: Partial<NewsArticle>,
+  slug: string,
+  titlePt: string,
+): NewsArticle {
+  return sanitizeArticle({
+    slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+    status: data.status === "rascunho" ? "rascunho" : "publicada",
+    publishedAt: data.publishedAt || new Date().toISOString().split("T")[0],
+    title: {
+      pt: titlePt.trim(),
+      en: data.title?.en?.trim() || titlePt.trim(),
+    },
+    category: {
+      pt: data.category?.pt?.trim() || "Geral",
+      en: data.category?.en?.trim() || data.category?.pt?.trim() || "General",
+    },
+    date: {
+      pt: data.date?.pt?.trim() || "",
+      en: data.date?.en?.trim() || data.date?.pt?.trim() || "",
+    },
+    image: data.image?.trim() || "",
+    cardImage: data.cardImage?.trim() || undefined,
+    content: {
+      pt: Array.isArray(data.content?.pt)
+        ? data.content.pt.filter((p) => p && p.trim())
+        : [],
+      en: Array.isArray(data.content?.en)
+        ? data.content.en.filter((p) => p && p.trim())
+        : [],
+    },
+  });
+}
 
 export async function GET() {
   const isAuth = await isAuthenticatedAdmin();
@@ -28,7 +75,7 @@ export async function POST(request: Request) {
   try {
     const contentType = request.headers.get("content-type") || "";
     let articleData: Partial<NewsArticle>;
-    let imageFile: { filename: string; buffer: Buffer } | undefined;
+    const images: NewsImageFiles = {};
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -41,14 +88,19 @@ export async function POST(request: Request) {
       }
       articleData = JSON.parse(rawJson);
 
-      const file = formData.get("imageFile") as File | null;
-      if (file && file.size > 0) {
-        const arrayBuffer = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
-        const ext = file.name.split(".").pop() || "jpg";
-        const cleanSlug = (articleData.slug || "noticia").toLowerCase();
-        const filename = `${cleanSlug}-${Date.now()}.${ext}`;
-        imageFile = { filename, buffer };
+      const cleanSlug = (articleData.slug || "noticia").toLowerCase();
+      for (const [field, key, suffix] of [
+        ["imageFile", "image", ""],
+        ["cardImageFile", "cardImage", "-cartao"],
+      ] as const) {
+        const file = formData.get(field) as File | null;
+        if (file && file.size > 0) {
+          const ext = file.name.split(".").pop() || "jpg";
+          images[key] = {
+            filename: `${cleanSlug}${suffix}-${Date.now()}.${ext}`,
+            buffer: Buffer.from(await file.arrayBuffer()),
+          };
+        }
       }
     } else {
       articleData = await request.json();
@@ -69,35 +121,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Normalização dos dados
-    const fullArticle: NewsArticle = sanitizeArticle({
-      slug: articleData.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
-      status: articleData.status === "rascunho" ? "rascunho" : "publicada",
-      publishedAt: articleData.publishedAt || new Date().toISOString().split("T")[0],
-      title: {
-        pt: articleData.title.pt.trim(),
-        en: articleData.title.en?.trim() || articleData.title.pt.trim(),
-      },
-      category: {
-        pt: articleData.category?.pt?.trim() || "Geral",
-        en: articleData.category?.en?.trim() || articleData.category?.pt?.trim() || "General",
-      },
-      date: {
-        pt: articleData.date?.pt?.trim() || "",
-        en: articleData.date?.en?.trim() || articleData.date?.pt?.trim() || "",
-      },
-      image: articleData.image?.trim() || "",
-      content: {
-        pt: Array.isArray(articleData.content?.pt)
-          ? articleData.content.pt.filter((p) => p && p.trim())
-          : [],
-        en: Array.isArray(articleData.content?.en)
-          ? articleData.content.en.filter((p) => p && p.trim())
-          : [],
-      },
-    });
-
-    const result = await saveNewsArticle(fullArticle, imageFile);
+    const fullArticle = normalizeArticle(articleData, articleData.slug, articleData.title.pt);
+    const result = await saveNewsArticle(fullArticle, images);
 
     if (!result.success) {
       return NextResponse.json(
@@ -106,13 +131,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Revalidar páginas públicas
-    try {
-      revalidatePath("/");
-      revalidatePath("/noticias");
-      revalidatePath(`/noticias/${fullArticle.slug}`);
-      revalidatePath("/sitemap.xml");
-    } catch {}
+    revalidateNewsPages(fullArticle.slug);
 
     return NextResponse.json({
       success: true,
@@ -153,12 +172,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    try {
-      revalidatePath("/");
-      revalidatePath("/noticias");
-      revalidatePath(`/noticias/${slug}`);
-      revalidatePath("/sitemap.xml");
-    } catch {}
+    revalidateNewsPages(slug);
 
     return NextResponse.json({ success: true, localOnly: result.localOnly });
   } catch {

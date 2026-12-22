@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArticleView } from "@/components/ArticleView";
 import { absoluteUrl, siteConfig, truncateDescription } from "@/lib/siteConfig";
 import { loadPublishedNews } from "@/lib/githubStorage";
+import { loadActiveAnnouncement } from "@/lib/announcementStorage";
 import { getNewsImageUrl } from "@/lib/newsImage";
 
 export const dynamic = "force-dynamic";
@@ -152,7 +153,11 @@ export default async function NewsArticlePage({ params }: PageProps) {
           ),
         }}
       />
-      <ArticleView article={article} articles={articles} />
+      <ArticleView
+        article={article}
+        articles={articles}
+        announcement={await loadActiveAnnouncement()}
+      />
     </>
   );
 }

@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Calendar, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import type { NewsArticle } from "@/lib/newsletterData";
+import type { Announcement } from "@/lib/announcement";
 import { NewsImage } from "@/components/NewsImage";
+import { getCardImage } from "@/lib/newsImage";
 import { ArticleContent } from "@/components/ArticleContent";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -20,10 +22,12 @@ export function ArticleView({
   article,
   articles = [],
   banner,
+  announcement,
 }: {
   article: NewsArticle;
   articles?: NewsArticle[];
   banner?: React.ReactNode;
+  announcement?: Announcement | null;
 }) {
   const router = useRouter();
   const { locale } = useLanguage();
@@ -44,7 +48,10 @@ export function ArticleView({
         </aside>
       )}
 
-      <Navbar topOffset={banner ? "top-11" : "top-0"} />
+      <Navbar
+        topOffset={banner ? "top-11" : "top-0"}
+        announcement={announcement}
+      />
 
       <main className={`flex-1 pb-20 sm:pb-24 ${banner ? "pt-36 sm:pt-40" : "pt-28 sm:pt-32"}`}>
         {/* Contentor com largura padrão uniforme max-w-6xl de todo o site */}
@@ -104,7 +111,7 @@ export function ArticleView({
                   >
                     <div className="relative aspect-video w-full overflow-hidden bg-slate-200">
                       <NewsImage
-                        src={other.image}
+                        src={getCardImage(other)}
                         alt={other.title[locale] || other.title.pt}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"

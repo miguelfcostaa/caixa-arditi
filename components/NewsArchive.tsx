@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import type { NewsArticle } from "@/lib/newsletterData";
 import { NewsImage } from "@/components/NewsImage";
+import { getCardImage } from "@/lib/newsImage";
 
 export function NewsArchive({ articles }: { articles: NewsArticle[] }) {
   const router = useRouter();
@@ -70,7 +71,7 @@ export function NewsArchive({ articles }: { articles: NewsArticle[] }) {
             >
               <div className="relative aspect-video w-full overflow-hidden bg-slate-200/60">
                 <NewsImage
-                  src={article.image}
+                  src={getCardImage(article)}
                   alt={title}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

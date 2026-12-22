@@ -1,23 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { unstable_rethrow } from "next/navigation";
+import {
+  getGitHubConfig,
+  GitHubError,
+  readGitHubFile,
+  requestGitHub,
+  writeGitHubFile,
+} from "@/lib/github";
 import type { NewsArticle } from "@/lib/newsletterData";
 import { sanitizeArticle } from "@/lib/sanitizeArticle";
 
-interface GitHubConfig {
-  token?: string;
-  repository: string;
-  branch: string;
-}
-
-function getGitHubConfig(): GitHubConfig {
-  return {
-    token: process.env.GITHUB_TOKEN?.trim(),
-    repository: process.env.GITHUB_REPOSITORY?.trim() || "miguelfcostaa/caixa-arditi",
-    branch: process.env.GITHUB_BRANCH?.trim() || "main",
-  };
-}
-
+const NEWS_FILE = "content/noticias.json";
 const LOCAL_JSON_PATH = path.join(process.cwd(), "content", "noticias.json");
 const LOCAL_IMAGES_DIR = path.join(process.cwd(), "public", "images", "noticias");
 
@@ -26,32 +20,60 @@ const LOCAL_IMAGES_DIR = path.join(process.cwd(), "public", "images", "noticias"
  * fonte de verdade; o ficheiro local é apenas usado no modo de desenvolvimento.
  */
 export async function loadAllNews(): Promise<NewsArticle[]> {
-  const { token, repository, branch } = getGitHubConfig();
+  return (await loadNewsVersion()).news;
+}
 
-  if (token) {
-    const res = await fetch(
-      `https://api.github.com/repos/${repository}/contents/content/noticias.json?ref=${branch}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-        },
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      },
-    );
+/** As notícias e o sha dessa versão no GitHub (sem sha em modo local). */
+async function loadNewsVersion(): Promise<{ news: NewsArticle[]; sha?: string }> {
+  if (!getGitHubConfig().token) return { news: await loadLocalNews() };
 
-    if (!res.ok) {
-      throw new Error(`Não foi possível ler as notícias do GitHub (${res.status}).`);
+  try {
+    const { text, sha } = await readGitHubFile(NEWS_FILE);
+    return { news: (JSON.parse(text) as NewsArticle[]).map(sanitizeArticle), sha };
+  } catch (error) {
+    if (!(error instanceof GitHubError)) throw error;
+    throw new Error(`Não foi possível ler as notícias do GitHub (${error.status}).`, {
+      cause: error,
+    });
+  }
+}
+
+/** Grava a lista de notícias: no GitHub, se configurado, e na cópia local. */
+async function saveNewsList(
+  news: NewsArticle[],
+  sha: string | undefined,
+  message: string,
+): Promise<{ localOnly: boolean; commitSha?: string }> {
+  const json = JSON.stringify(news, null, 2);
+  const useGitHub = Boolean(getGitHubConfig().token);
+  let commitSha: string | undefined;
+
+  if (useGitHub) {
+    try {
+      ({ commitSha } = await writeGitHubFile(NEWS_FILE, json, message, sha));
+    } catch (error) {
+      if (!(error instanceof GitHubError)) throw error;
+      throw new Error(
+        error.isConflict
+          ? "As notícias foram alteradas por outra pessoa ao mesmo tempo. Tente novamente."
+          : `Não foi possível gravar as notícias no GitHub (${error.status}).`,
+        { cause: error },
+      );
     }
-
-    const data = await res.json();
-    const content = Buffer.from(data.content, "base64").toString("utf8");
-    return (JSON.parse(content) as NewsArticle[]).map(sanitizeArticle);
   }
 
-  return loadLocalNews();
+  try {
+    await fs.mkdir(path.dirname(LOCAL_JSON_PATH), { recursive: true });
+    await fs.writeFile(LOCAL_JSON_PATH, json, "utf8");
+  } catch (error) {
+    // Com o GitHub ativo, a cópia local é só uma reserva.
+    if (!useGitHub) {
+      throw new Error("Não foi possível gravar as notícias no ficheiro local.", { cause: error });
+    }
+    console.error("Erro ao gravar content/noticias.json local:", error);
+  }
+
+  return { localOnly: !useGitHub, commitSha };
 }
 
 /**
@@ -93,312 +115,105 @@ export async function loadPublishedNews(): Promise<NewsArticle[]> {
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
+interface NewsImageFile {
+  filename: string;
+  buffer: Buffer;
+}
+
+/** Novas imagens a guardar com a notícia: o banner e a dos cartões. */
+export interface NewsImageFiles {
+  image?: NewsImageFile;
+  cardImage?: NewsImageFile;
+}
+
+/** Guarda uma imagem localmente e no GitHub, e devolve o caminho a gravar na notícia. */
+async function saveNewsImage({ filename, buffer }: NewsImageFile): Promise<string> {
+  const name = filename.toLowerCase().replace(/[^a-z0-9.-]/g, "-");
+  const useGitHub = Boolean(getGitHubConfig().token);
+
+  try {
+    await fs.mkdir(LOCAL_IMAGES_DIR, { recursive: true });
+    await fs.writeFile(path.join(LOCAL_IMAGES_DIR, name), buffer);
+  } catch (error) {
+    if (!useGitHub) {
+      throw new Error("Não foi possível guardar a imagem no sistema de ficheiros local.", {
+        cause: error,
+      });
+    }
+    console.error("Erro ao guardar imagem localmente:", error);
+  }
+
+  if (useGitHub) {
+    try {
+      await writeGitHubFile(
+        `public/images/noticias/${name}`,
+        buffer,
+        `feat(noticias): upload imagem ${name}`,
+      );
+    } catch (error) {
+      const status = error instanceof GitHubError ? ` (${error.status})` : "";
+      throw new Error(`Não foi possível enviar a imagem para o GitHub${status}.`, { cause: error });
+    }
+  }
+
+  return `/images/noticias/${name}`;
+}
+
 /**
  * Guarda a notícia localmente e comita no repositório GitHub caso GITHUB_TOKEN esteja configurado.
  */
 export async function saveNewsArticle(
   article: NewsArticle,
-  imageFile?: { filename: string; buffer: Buffer },
+  images: NewsImageFiles = {},
 ): Promise<{ success: boolean; localOnly: boolean; commitSha?: string; error?: string }> {
   try {
-    const { token, repository, branch } = getGitHubConfig();
-    const currentNews = await loadAllNews();
+    const { news, sha } = await loadNewsVersion();
 
-    // Se houver uma nova imagem carregada
-    if (imageFile) {
-      const sanitizedName = imageFile.filename
-        .toLowerCase()
-        .replace(/[^a-z0-9.-]/g, "-");
-      const imageRelativePath = `/images/noticias/${sanitizedName}`;
-      article.image = imageRelativePath;
-
-      // Guarda a imagem no sistema de ficheiros local
-      let localImageWriteError: unknown;
-      try {
-        await fs.mkdir(LOCAL_IMAGES_DIR, { recursive: true });
-        const localImagePath = path.join(LOCAL_IMAGES_DIR, sanitizedName);
-        await fs.writeFile(localImagePath, imageFile.buffer);
-      } catch (err) {
-        localImageWriteError = err;
-        console.error("Erro ao guardar imagem localmente:", err);
-      }
-
-      // Se GitHub Token estiver ativo, comita a imagem no GitHub
-      if (token) {
-        try {
-          const imageGithubPath = `public/images/noticias/${sanitizedName}`;
-          // Verifica se a imagem já existe no GitHub para obter o SHA
-          let existingSha: string | undefined;
-          const checkRes = await fetch(
-            `https://api.github.com/repos/${repository}/contents/${imageGithubPath}?ref=${branch}`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/vnd.github.v3+json",
-                "User-Agent": "caixa-web-admin",
-              },
-            },
-          );
-          if (checkRes.ok) {
-            const data = await checkRes.json();
-            existingSha = data.sha;
-          } else if (checkRes.status !== 404) {
-            return {
-              success: false,
-              localOnly: false,
-              error: `Não foi possível verificar a imagem no GitHub (${checkRes.status}).`,
-            };
-          }
-
-          const imageUploadRes = await fetch(
-            `https://api.github.com/repos/${repository}/contents/${imageGithubPath}`,
-            {
-              method: "PUT",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/vnd.github.v3+json",
-                "User-Agent": "caixa-web-admin",
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                message: `feat(noticias): upload imagem ${sanitizedName}`,
-                content: imageFile.buffer.toString("base64"),
-                sha: existingSha,
-                branch,
-              }),
-            },
-          );
-
-          if (!imageUploadRes.ok) {
-            const errorText = await imageUploadRes.text();
-            console.error("Erro ao enviar imagem para GitHub:", errorText);
-            return {
-              success: false,
-              localOnly: false,
-              error: `Não foi possível enviar a imagem para o GitHub (${imageUploadRes.status}).`,
-            };
-          }
-        } catch (imgErr) {
-          console.error("Erro ao enviar imagem para GitHub:", imgErr);
-          return {
-            success: false,
-            localOnly: false,
-            error: "Não foi possível enviar a imagem para o GitHub.",
-          };
-        }
-      } else if (localImageWriteError) {
-        return {
-          success: false,
-          localOnly: true,
-          error: "Não foi possível guardar a imagem no sistema de ficheiros local.",
-        };
-      }
+    for (const key of ["image", "cardImage"] as const) {
+      const file = images[key];
+      if (file) article[key] = await saveNewsImage(file);
     }
 
-    // Atualiza a lista de notícias (substitui se já existir pelo slug ou insere no topo)
-    const existingIndex = currentNews.findIndex((item) => item.slug === article.slug);
-    let updatedNews: NewsArticle[];
-    if (existingIndex >= 0) {
-      updatedNews = [...currentNews];
-      updatedNews[existingIndex] = article;
-    } else {
-      updatedNews = [article, ...currentNews];
-    }
+    const exists = news.some((item) => item.slug === article.slug);
+    const updatedNews = exists
+      ? news.map((item) => (item.slug === article.slug ? article : item))
+      : [article, ...news];
+    const newArticleAction = article.status === "publicada" ? "publicar" : "criar rascunho de";
+    const message = exists
+      ? `update(noticias): atualizar notícia "${article.title.pt}"`
+      : `feat(noticias): ${newArticleAction} "${article.title.pt}"`;
 
-    const updatedJsonString = JSON.stringify(updatedNews, null, 2);
-
-    // Guarda no sistema de ficheiros local quando este estiver disponível.
-    let localWriteError: unknown;
-    try {
-      await fs.mkdir(path.dirname(LOCAL_JSON_PATH), { recursive: true });
-      await fs.writeFile(LOCAL_JSON_PATH, updatedJsonString, "utf8");
-    } catch (fsErr) {
-      localWriteError = fsErr;
-      console.error("Erro ao gravar content/noticias.json local:", fsErr);
-    }
-
-    // Se não houver GitHub Token, conclui em modo local
-    if (!token) {
-      if (localWriteError) {
-        return {
-          success: false,
-          localOnly: true,
-          error: "Não foi possível guardar a notícia no ficheiro local.",
-        };
-      }
-      return { success: true, localOnly: true };
-    }
-
-    // Comita o ficheiro content/noticias.json no repositório GitHub
-    const getFileRes = await fetch(
-      `https://api.github.com/repos/${repository}/contents/content/noticias.json?ref=${branch}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-        },
-      },
-    );
-
-    if (!getFileRes.ok) {
-      return {
-        success: false,
-        localOnly: false,
-        error: `Não foi possível obter a versão atual das notícias no GitHub (${getFileRes.status}).`,
-      };
-    }
-
-    const fileData = await getFileRes.json();
-    const fileSha: string = fileData.sha;
-
-    const commitMessage =
-      existingIndex >= 0
-        ? `update(noticias): atualizar notícia "${article.title.pt}"`
-        : `feat(noticias): ${article.status === "publicada" ? "publicar" : "criar rascunho de"} "${article.title.pt}"`;
-
-    const putRes = await fetch(
-      `https://api.github.com/repos/${repository}/contents/content/noticias.json`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: commitMessage,
-          content: Buffer.from(updatedJsonString, "utf8").toString("base64"),
-          sha: fileSha,
-          branch,
-        }),
-      },
-    );
-
-    if (!putRes.ok) {
-      const errorText = await putRes.text();
-      console.error("Erro ao comitar content/noticias.json no GitHub:", errorText);
-      return {
-        success: false,
-        localOnly: false,
-        error: `Não foi possível guardar a notícia no GitHub (${putRes.status}).`,
-      };
-    }
-
-    const putData = await putRes.json();
-    return {
-      success: true,
-      localOnly: false,
-      commitSha: putData.commit?.sha,
-    };
+    return { success: true, ...(await saveNewsList(updatedNews, sha, message)) };
   } catch (error) {
-    console.error("Erro global ao guardar notícia:", error);
+    console.error("Erro ao guardar notícia:", error);
     return {
       success: false,
-      localOnly: true,
+      localOnly: !getGitHubConfig().token,
       error: error instanceof Error ? error.message : "Erro desconhecido",
     };
   }
 }
 
-/**
- * Remove uma notícia pelo slug (ou marca como rascunho/arquivada).
- */
+/** Remove uma notícia pelo slug. */
 export async function deleteNewsArticle(
   slug: string,
 ): Promise<{ success: boolean; localOnly: boolean; error?: string }> {
   try {
-    const { token, repository, branch } = getGitHubConfig();
-    const currentNews = await loadAllNews();
-    const targetArticle = currentNews.find((item) => item.slug === slug);
+    const { news, sha } = await loadNewsVersion();
+    const target = news.find((item) => item.slug === slug);
+    if (!target) throw new Error("Notícia não encontrada.");
 
-    if (!targetArticle) {
-      return { success: false, localOnly: true, error: "Notícia não encontrada." };
-    }
-
-    const updatedNews = currentNews.filter((item) => item.slug !== slug);
-    const updatedJsonString = JSON.stringify(updatedNews, null, 2);
-
-    // Grava localmente quando o sistema de ficheiros estiver disponível.
-    let localWriteError: unknown;
-    try {
-      await fs.mkdir(path.dirname(LOCAL_JSON_PATH), { recursive: true });
-      await fs.writeFile(LOCAL_JSON_PATH, updatedJsonString, "utf8");
-    } catch (fsErr) {
-      localWriteError = fsErr;
-      console.error("Erro ao atualizar ficheiro local:", fsErr);
-    }
-
-    // Se não houver token, termina
-    if (!token) {
-      if (localWriteError) {
-        return {
-          success: false,
-          localOnly: true,
-          error: "Não foi possível atualizar o ficheiro local de notícias.",
-        };
-      }
-      return { success: true, localOnly: true };
-    }
-
-    // Comita a remoção no GitHub
-    const getFileRes = await fetch(
-      `https://api.github.com/repos/${repository}/contents/content/noticias.json?ref=${branch}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-        },
-      },
+    const { localOnly } = await saveNewsList(
+      news.filter((item) => item.slug !== slug),
+      sha,
+      `chore(noticias): remover notícia "${target.title.pt}"`,
     );
-
-    if (!getFileRes.ok) {
-      return {
-        success: false,
-        localOnly: false,
-        error: `Não foi possível obter a versão atual das notícias no GitHub (${getFileRes.status}).`,
-      };
-    }
-
-    const fileData = await getFileRes.json();
-    const fileSha: string = fileData.sha;
-
-    const putRes = await fetch(
-      `https://api.github.com/repos/${repository}/contents/content/noticias.json`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: `chore(noticias): remover notícia "${targetArticle.title.pt}"`,
-          content: Buffer.from(updatedJsonString, "utf8").toString("base64"),
-          sha: fileSha,
-          branch,
-        }),
-      },
-    );
-
-    if (!putRes.ok) {
-      const errorText = await putRes.text();
-      console.error("Erro ao remover notícia no GitHub:", errorText);
-      return {
-        success: false,
-        localOnly: false,
-        error: `Não foi possível remover a notícia no GitHub (${putRes.status}).`,
-      };
-    }
-
-    return { success: true, localOnly: false };
+    return { success: true, localOnly };
   } catch (error) {
+    console.error("Erro ao remover notícia:", error);
     return {
       success: false,
-      localOnly: true,
+      localOnly: !getGitHubConfig().token,
       error: error instanceof Error ? error.message : "Erro ao remover notícia",
     };
   }
@@ -414,7 +229,7 @@ export async function getDeploymentStatus(): Promise<{
   updatedAt?: string;
   commitSha?: string;
 }> {
-  const { token, repository, branch } = getGitHubConfig();
+  const { token, branch } = getGitHubConfig();
 
   if (!token) {
     return {
@@ -424,24 +239,9 @@ export async function getDeploymentStatus(): Promise<{
   }
 
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${repository}/actions/runs?branch=${branch}&per_page=1`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github.v3+json",
-          "User-Agent": "caixa-web-admin",
-        },
-        cache: "no-store",
-      },
+    const res = await requestGitHub(
+      `actions/runs?branch=${encodeURIComponent(branch)}&per_page=1`,
     );
-
-    if (!res.ok) {
-      return {
-        status: "unknown",
-        message: "Repositório GitHub conectado.",
-      };
-    }
 
     const data = await res.json();
     const runs = data.workflow_runs;
@@ -504,7 +304,8 @@ export async function getDeploymentStatus(): Promise<{
       updatedAt,
       commitSha,
     };
-  } catch {
+  } catch (error) {
+    console.error("Erro ao consultar o estado do deployment:", error);
     return {
       status: "unknown",
       message: "Não foi possível verificar o estado do deployment.",

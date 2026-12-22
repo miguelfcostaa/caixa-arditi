@@ -44,13 +44,7 @@ async function saveNewsList(
   sha: string | undefined,
   message: string,
 ): Promise<{ localOnly: boolean; commitSha?: string }> {
-  // TEMPORÁRIO: a versão anterior do site ainda lê `category` destes dados e falha
-  // sem ela. Retirar, com as categorias do JSON, quando esta versão estiver no ar.
-  const json = JSON.stringify(
-    news.map((article) => ({ category: { pt: "", en: "" }, ...article })),
-    null,
-    2,
-  );
+  const json = JSON.stringify(news, null, 2);
   const useGitHub = Boolean(getGitHubConfig().token);
   let commitSha: string | undefined;
 

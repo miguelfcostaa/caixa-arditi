@@ -1,9 +1,5 @@
 [
   {
-    "category": {
-      "pt": "",
-      "en": ""
-    },
     "slug": "workshop-com-pais-e-profissionais-de-saude",
     "status": "rascunho",
     "publishedAt": "2027-01-20",
@@ -26,10 +22,6 @@
     }
   },
   {
-    "category": {
-      "pt": "Geral",
-      "en": "General"
-    },
     "slug": "rtp-madeira-conhece-o-caixa",
     "status": "publicada",
     "publishedAt": "2026-12-18",
@@ -53,10 +45,6 @@
     }
   },
   {
-    "category": {
-      "pt": "Educação & Comunidade",
-      "en": "Education & Community"
-    },
     "slug": "investigacao-desenvolve-narrativas-interativas-que-se-adaptam-as-emocoes-de-criancas-com-cancro",
     "status": "publicada",
     "publishedAt": "2026-10-09",
@@ -79,10 +67,6 @@
     }
   },
   {
-    "category": {
-      "pt": "Educação & Comunidade",
-      "en": "Education & Community"
-    },
     "slug": "atividade-de-prevencao-do-cancro-do-pulmao",
     "status": "publicada",
     "publishedAt": "2026-10-08",
@@ -105,10 +89,6 @@
     }
   },
   {
-    "category": {
-      "pt": "Parcerias Institucionais",
-      "en": "Institutional Partnerships"
-    },
     "slug": "colaboracao-com-a-liga-portuguesa-contra-o-cancro",
     "status": "publicada",
     "publishedAt": "2026-09-10",
@@ -131,10 +111,6 @@
     }
   },
   {
-    "category": {
-      "pt": "Investigação & Validação Clínica",
-      "en": "Research & Clinical Validation"
-    },
     "slug": "workshop-com-profissionais-de-saude",
     "status": "rascunho",
     "publishedAt": "2026-09-01",

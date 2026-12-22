@@ -1,15 +1,41 @@
 [
   {
+    "category": {
+      "pt": "",
+      "en": ""
+    },
+    "slug": "workshop-com-pais-e-profissionais-de-saude",
+    "status": "rascunho",
+    "publishedAt": "2027-01-20",
+    "title": {
+      "pt": "Workshop com Pais e Profissionais de Saúde",
+      "en": "Workshop with Healthcare Professionals"
+    },
+    "date": {
+      "pt": "Setembro 2026",
+      "en": "September 2026"
+    },
+    "image": "/images/image2.jpg",
+    "content": {
+      "pt": [
+        "<p>Investigadores e psicólogos da equipa do Projeto C.A.I.X.A. reuniram-se com profissionais de saúde e especialistas em pediatria e oncologia para validação dos módulos interativos.</p><p>A sessão centrou-se na análise neuropsicológica das mecânicas de jogo e na avaliação do impacto cognitivo e emocional das experiências de realidade estendida (XR) em contexto pediátrico.</p><p>Os contributos técnicos recolhidos permitem calibrar com precisão os estímulos visuais e a narrativa pedagógica, assegurando uma experiência segura, informativa e motivadora.</p>"
+      ],
+      "en": [
+        "<p>Researchers and psychologists from the C.A.I.X.A. Project met with healthcare professionals, paediatricians, and oncology specialists to validate the interactive modules.</p><p>The session focused on neuropsychological analysis of gaming mechanics and evaluation of cognitive and emotional impacts of extended reality (XR) experiences in paediatric settings.</p><p>The clinical feedback gathered ensures precise calibration of visual stimuli and pedagogical narratives, providing a safe, informative, and engaging experience for young audiences.</p>"
+      ]
+    }
+  },
+  {
+    "category": {
+      "pt": "Geral",
+      "en": "General"
+    },
     "slug": "rtp-madeira-conhece-o-caixa",
     "status": "publicada",
     "publishedAt": "2026-12-18",
     "title": {
       "pt": "RTP Madeira dá a conhecer o Projeto C.A.I.X.A.",
       "en": "RTP Madeira dá a conhecer o Projeto C.A.I.X.A."
-    },
-    "category": {
-      "pt": "Geral",
-      "en": "General"
     },
     "date": {
       "pt": "Dezembro 2026",
@@ -27,16 +53,16 @@
     }
   },
   {
+    "category": {
+      "pt": "Educação & Comunidade",
+      "en": "Education & Community"
+    },
     "slug": "investigacao-desenvolve-narrativas-interativas-que-se-adaptam-as-emocoes-de-criancas-com-cancro",
     "status": "publicada",
     "publishedAt": "2026-10-09",
     "title": {
       "pt": "Investigação Desenvolve Narrativas Interativas que se Adaptam às Emoções de Crianças com Cancro",
       "en": "Research Develops Interactive Narratives that Adapt to the Emotions of Children with Cancer"
-    },
-    "category": {
-      "pt": "Educação & Comunidade",
-      "en": "Education & Community"
     },
     "date": {
       "pt": "Outubro 2026",
@@ -53,16 +79,16 @@
     }
   },
   {
+    "category": {
+      "pt": "Educação & Comunidade",
+      "en": "Education & Community"
+    },
     "slug": "atividade-de-prevencao-do-cancro-do-pulmao",
     "status": "publicada",
     "publishedAt": "2026-10-08",
     "title": {
       "pt": "Investigação Desenvolve Tecnologia Imersiva para Sensibilizar Crianças sobre a Prevenção do Cancro do Pulmão",
       "en": "Research Develops Immersive Technology to Educate Children About Lung Cancer Prevention"
-    },
-    "category": {
-      "pt": "Educação & Comunidade",
-      "en": "Education & Community"
     },
     "date": {
       "pt": "Outubro 2026",
@@ -79,16 +105,16 @@
     }
   },
   {
+    "category": {
+      "pt": "Parcerias Institucionais",
+      "en": "Institutional Partnerships"
+    },
     "slug": "colaboracao-com-a-liga-portuguesa-contra-o-cancro",
     "status": "publicada",
     "publishedAt": "2026-09-10",
     "title": {
       "pt": "Colaboração com a Liga Portuguesa Contra o Cancro",
       "en": "Collaboration with the Portuguese League Against Cancer"
-    },
-    "category": {
-      "pt": "Parcerias Institucionais",
-      "en": "Institutional Partnerships"
     },
     "date": {
       "pt": "Setembro 2026",
@@ -105,16 +131,16 @@
     }
   },
   {
+    "category": {
+      "pt": "Investigação & Validação Clínica",
+      "en": "Research & Clinical Validation"
+    },
     "slug": "workshop-com-profissionais-de-saude",
     "status": "rascunho",
     "publishedAt": "2026-09-01",
     "title": {
       "pt": "Workshop com Profissionais de Saúde",
       "en": "Workshop with Healthcare Professionals"
-    },
-    "category": {
-      "pt": "Investigação & Validação Clínica",
-      "en": "Research & Clinical Validation"
     },
     "date": {
       "pt": "Setembro 2026",

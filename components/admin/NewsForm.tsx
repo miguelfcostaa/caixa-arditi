@@ -262,13 +262,13 @@ useEffect(() => {
 }, []);
 
 const fieldClass =
-    "mt-2 block w-full rounded-lg border border-[#07213D]/25 bg-white px-3 py-2.5 text-sm text-[#07213D] focus:outline-2 focus:outline-offset-2 focus:outline-[#F85308]";
+    "mt-2 block w-full rounded-sm border border-[#07213D]/25 bg-white px-3 py-2.5 text-sm text-[#07213D] focus:outline-2 focus:outline-offset-2 focus:outline-[#F85308]";
 const isPt = activeTab === "pt";
 const hasImage = Boolean(imagePreview || currentImage);
 // O botão só aparece com o rato em cima da imagem. Fica sempre à vista ao usar o
 // teclado, nos ecrãs táteis (não há "passar por cima") e quando ainda não há imagem.
 const imageButtonClass = (visible: boolean) =>
-    `inline-flex min-h-10 items-center gap-2 rounded-full bg-[#07213D] px-4 text-sm font-bold text-white transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-[#F85308] [@media(hover:none)]:opacity-100 ${visible ? "" : "opacity-0"}`;
+    `inline-flex min-h-10 items-center gap-2 rounded-sm bg-[#07213D] px-4 text-sm font-bold text-white transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-[#F85308] [@media(hover:none)]:opacity-100 ${visible ? "" : "opacity-0"}`;
 
 return (
     <form onSubmit={(e) => handleSubmit(e, false)}>
@@ -280,7 +280,7 @@ return (
             href="/admin"
             aria-label="Voltar"
             title="Voltar"
-            className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#07213D]/70 transition-colors hover:bg-[#07213D]/5 hover:text-[#07213D]"
+            className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-[#07213D]/70 transition-colors hover:bg-[#07213D]/5 hover:text-[#07213D]"
             >
             <ArrowLeft aria-hidden="true" className="h-5 w-5" />
             </Link>
@@ -289,11 +289,7 @@ return (
             <span className="max-sm:sr-only"> notícia</span>
             </h2>
             {savedStatus && (
-            <span className="hidden shrink-0 items-center gap-1.5 border-l border-[#07213D]/15 pl-3 text-sm font-medium text-[#07213D]/70 sm:inline-flex">
-                <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${savedStatus === "publicada" ? "bg-emerald-500" : "bg-amber-500"}`}
-                />
+            <span className={`hidden shrink-0 border-l border-[#07213D]/15 pl-3 text-sm font-semibold sm:inline ${savedStatus === "publicada" ? "text-emerald-700" : "text-amber-700"}`}>
                 {savedStatus === "publicada" ? "Publicado" : "Rascunho"}
             </span>
             )}
@@ -306,7 +302,7 @@ return (
             disabled={loading}
             aria-label="Pré-visualizar"
             title="Pré-visualizar"
-            className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#07213D]/75 transition-colors hover:bg-[#07213D]/5 hover:text-[#07213D] disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-10 items-center gap-2 rounded-sm px-3 text-sm font-semibold text-[#07213D]/75 transition-colors hover:bg-[#07213D]/5 hover:text-[#07213D] disabled:opacity-50 cursor-pointer"
             >
             <Eye aria-hidden="true" className="h-4 w-4" />
             <span className="hidden sm:inline">Pré-visualizar</span>
@@ -314,7 +310,7 @@ return (
             <button
             type="submit"
             disabled={loading}
-            className="h-10 rounded-xl bg-[#F85308] px-4 text-sm font-bold text-white transition-colors hover:bg-[#d64505] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#07213D] disabled:opacity-50 cursor-pointer sm:px-5"
+            className="h-10 rounded-sm bg-[#F85308] px-4 text-sm font-bold text-white transition-colors hover:bg-[#d64505] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#07213D] disabled:opacity-50 cursor-pointer sm:px-5"
             >
             {loading
                 ? "A guardar..."
@@ -339,7 +335,7 @@ return (
 
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* A folha: a notícia pela ordem em que é lida no site */}
-        <div className="-mx-4 border-y border-[#07213D]/15 bg-[#FCFAF9] px-4 pb-10 pt-5 sm:mx-0 sm:rounded-2xl sm:border-x sm:px-8">
+        <div className="-mx-4 border-y border-[#07213D]/15 bg-[#FCFAF9] px-4 pb-10 pt-5 sm:mx-0 sm:rounded-sm sm:border-x sm:px-8">
         <div className="flex items-center justify-between gap-4">
             <div role="group" aria-label="Língua" className="flex gap-5">
             {(["pt", "en"] as const).map((lang) => (
@@ -387,7 +383,7 @@ return (
         )}
 
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-slate-200 sm:w-60">
+            <div className="group relative aspect-video w-full shrink-0 overflow-hidden rounded-sm bg-slate-200 sm:w-60">
             <NewsImage
                 src={ownCardImage || imagePreview || currentImage}
                 alt="Imagem pequena da notícia"
@@ -491,7 +487,7 @@ return (
             ).map(([value, label, hint]) => (
                 <label
                 key={value}
-                className="cursor-pointer rounded-xl border border-[#07213D]/30 px-4 py-3 has-checked:border-[#07213D] has-checked:bg-[#07213D] has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#F85308]"
+                className="cursor-pointer rounded-sm border border-[#07213D]/30 px-4 py-3 has-checked:border-[#07213D] has-checked:bg-[#07213D] has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#F85308]"
                 >
                 <input
                     type="radio"

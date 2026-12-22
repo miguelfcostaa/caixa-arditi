@@ -3,11 +3,22 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Edit2, Trash2, Eye, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Eye, ExternalLink } from "lucide-react";
 import { NewsArticle } from "@/lib/newsletterData";
 import { NewsImage } from "@/components/NewsImage";
 import { Modal } from "@/components/Modal";
 import { getCardImage } from "@/lib/newsImage";
+
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "2026-12-18" -> "18 dez 2026" */
+function shortDate(date: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return MONTHS[month - 1] && day ? `${day} ${MONTHS[month - 1]} ${year}` : date;
+}
+
+const iconButtonClass =
+  "inline-flex h-10 w-10 items-center justify-center rounded-sm text-[#07213D]/65 transition-colors hover:bg-[#07213D]/5 hover:text-[#07213D] focus-visible:outline-2 focus-visible:outline-[#F85308]";
 
 interface NewsListClientProps {
   initialNews: NewsArticle[];
@@ -60,162 +71,132 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
   const targetArticleToDelete = news.find((n) => n.slug === deleteModalSlug);
 
   return (
-    <div className="space-y-8">
+    <div>
       {/* Cabeçalho da secção */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#07213D] sm:text-3xl">
-            Notícias & Eventos
-          </h2>
-          <p className="mt-1 text-sm text-[#07213D]/50">
-            Gerir notícias publicadas e rascunhos do website.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl font-extrabold text-[#07213D] sm:text-3xl">
+          Notícias & Eventos
+        </h2>
 
         <Link
           href="/admin/nova"
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-[#F85308] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#d64505] sm:self-auto"
+          className="inline-flex h-11 items-center gap-2 rounded-sm bg-[#F85308] px-5 text-sm font-bold text-white transition-colors hover:bg-[#d64505] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#07213D]"
         >
-          <Plus className="h-4 w-4" />
-          <span>Nova Notícia</span>
+          <Plus aria-hidden="true" className="h-4 w-4" />
+          Nova notícia
         </Link>
       </div>
 
       {/* Filtros */}
-      <div className="flex gap-1 rounded-xl border border-slate-200/80 bg-white p-1 shadow-xs w-fit">
+      <div
+        role="group"
+        aria-label="Mostrar"
+        className="mt-6 flex gap-4 border-b border-[#07213D]/20 sm:gap-8"
+      >
         {[
-          { key: "all", label: `Todas (${news.length})` },
-          { key: "publicada", label: `Publicadas (${publishedCount})` },
-          { key: "rascunho", label: `Rascunhos (${draftCount})` },
-        ].map(({ key, label }) => (
+          { key: "all", label: "Todas", count: news.length },
+          { key: "publicada", label: "Publicadas", count: publishedCount },
+          { key: "rascunho", label: "Rascunhos", count: draftCount },
+        ].map(({ key, label, count }) => (
           <button
             key={key}
             type="button"
+            aria-pressed={filter === key}
             onClick={() => setFilter(key as typeof filter)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
-              filter === key
-                ? "bg-[#07213D] text-white"
-                : "text-[#07213D]/60 hover:text-[#07213D]"
-            }`}
+            className="-mb-px min-h-11 whitespace-nowrap border-b-2 border-transparent text-sm font-semibold text-[#07213D]/65 transition-colors hover:text-[#07213D] focus-visible:outline-2 focus-visible:outline-[#F85308] aria-pressed:border-[#F85308] aria-pressed:text-[#07213D] cursor-pointer"
           >
-            {label}
+            {label} <span className="font-normal tabular-nums">{count}</span>
           </button>
         ))}
       </div>
 
       {/* Erro */}
       {actionError && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <div role="alert" className="mt-6 rounded-sm bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
           {actionError}
         </div>
       )}
 
       {/* Lista */}
       {filteredNews.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-slate-200 bg-white py-16 text-center">
-          <p className="text-sm font-semibold text-[#07213D]/50">
-            Nenhuma notícia encontrada.
+        <div className="border-b border-[#07213D]/20 py-16 text-center">
+          <p className="text-sm text-[#07213D]/70">
+            {news.length === 0
+              ? "Ainda não há notícias."
+              : filter === "rascunho"
+                ? "Não há rascunhos."
+                : "Não há notícias publicadas."}
           </p>
-          <Link
-            href="/admin/nova"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#F85308] hover:underline"
-          >
-            <Plus className="h-4 w-4" />
-            Criar a primeira notícia
-          </Link>
+          {news.length === 0 && (
+            <Link
+              href="/admin/nova"
+              className="mt-3 inline-block text-sm font-bold text-[#07213D] underline underline-offset-4"
+            >
+              Criar a primeira notícia
+            </Link>
+          )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs divide-y divide-slate-100">
+        <ul className="divide-y divide-[#07213D]/10 border-b border-[#07213D]/20">
           {filteredNews.map((article) => {
             const isPublished = article.status === "publicada";
 
             return (
-              <div
+              <li
                 key={article.slug}
-                className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between sm:py-5"
+                className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-4 gap-y-1 py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-6 lg:grid-cols-[8rem_minmax(0,1fr)_6rem_7rem_auto] lg:items-center"
               >
-                {/* Esquerda: imagem + informação */}
-                <div className="flex items-center gap-4">
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-[72px] sm:w-28">
-                    <NewsImage
-                      src={getCardImage(article)}
-                      alt={article.title.pt}
-                      className="object-cover"
-                      unoptimized
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {/* Badge de estado */}
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                          isPublished
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isPublished ? "bg-emerald-500" : "bg-amber-500"
-                          }`}
-                        />
-                        {isPublished ? "Publicada" : "Rascunho"}
-                      </span>
-                      <span className="text-xs text-[#07213D]/40">
-                        {article.publishedAt}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-1 text-sm font-bold text-[#07213D] leading-snug sm:text-base line-clamp-1">
-                      {article.title.pt}
-                    </h3>
-
-                    <p className="mt-0.5 font-mono text-[10px] text-[#07213D]/30">
-                      /noticias/{article.slug}
-                    </p>
-                  </div>
+                <div className="relative row-span-3 aspect-video overflow-hidden rounded-sm bg-slate-200 lg:row-span-1">
+                  <NewsImage
+                    src={getCardImage(article)}
+                    alt=""
+                    className="object-cover"
+                    unoptimized
+                  />
                 </div>
 
-                {/* Direita: ações */}
-                <div className="flex items-center gap-2 self-end sm:self-center">
-                  {/* Ver / Pré-visualizar */}
-                  {isPublished ? (
-                    <Link
-                      href={`/noticias/${article.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Ver no website"
-                      aria-label={`Ver no website: ${article.title.pt}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-[#07213D]/50 transition-colors hover:border-[#07213D]/20 hover:text-[#07213D]"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </Link>
-                  ) : (
-                    <Link
-                      href={`/admin/preview/${article.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Pré-visualizar rascunho"
-                      aria-label={`Pré-visualizar rascunho: ${article.title.pt}`}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-[#07213D]/50 transition-colors hover:border-[#07213D]/20 hover:text-[#07213D]"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Link>
-                  )}
-
-                  {/* Editar */}
+                <h3 className="text-sm font-bold leading-snug text-[#07213D] sm:text-base">
                   <Link
                     href={`/admin/editar/${article.slug}`}
-                    title="Editar notícia"
-                    aria-label={`Editar: ${article.title.pt}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#07213D] transition-colors hover:bg-[#07213D] hover:text-white hover:border-[#07213D]"
+                    className="line-clamp-2 transition-colors hover:text-[#c23f03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F85308]"
                   >
-                    <Edit2 className="h-3.5 w-3.5" />
+                    {article.title.pt}
+                  </Link>
+                </h3>
+
+                {/* Estado e data: numa linha no telemóvel, em colunas no computador */}
+                <div className="flex gap-3 text-sm lg:contents">
+                  <span className={`font-semibold ${isPublished ? "text-emerald-700" : "text-amber-700"}`}>
+                    {isPublished ? "Publicada" : "Rascunho"}
+                  </span>
+                  <time
+                    dateTime={article.publishedAt}
+                    className="tabular-nums text-[#07213D]/70"
+                  >
+                    {shortDate(article.publishedAt)}
+                  </time>
+                </div>
+
+                <div className="-ml-3 flex items-center gap-1 lg:ml-0">
+                  <Link
+                    href={`/admin/editar/${article.slug}`}
+                    aria-label={`Editar: ${article.title.pt}`}
+                    className="inline-flex h-10 items-center rounded-sm px-3 text-sm font-bold text-[#07213D] transition-colors hover:bg-[#07213D] hover:text-white focus-visible:outline-2 focus-visible:outline-[#F85308]"
+                  >
                     Editar
                   </Link>
 
-                  {/* Eliminar */}
+                  <Link
+                    href={isPublished ? `/noticias/${article.slug}` : `/admin/preview/${article.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={isPublished ? "Ver no website" : "Pré-visualizar rascunho"}
+                    aria-label={`${isPublished ? "Ver no website" : "Pré-visualizar rascunho"}: ${article.title.pt}`}
+                    className={iconButtonClass}
+                  >
+                    {isPublished ? <ExternalLink className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Link>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -224,15 +205,15 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                     }}
                     title="Eliminar notícia"
                     aria-label={`Eliminar notícia: ${article.title.pt}`}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#07213D]/30 transition-colors hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                    className={`${iconButtonClass} hover:bg-rose-50! hover:text-rose-700! cursor-pointer`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Modal de confirmação de eliminação */}
@@ -242,7 +223,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
           labelledBy="delete-title"
           onClose={() => setDeleteModalSlug(null)}
           locked={deleting}
-          className="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white text-[#07213D] shadow-2xl backdrop:bg-[#07213D]/40 backdrop:backdrop-blur-sm"
+          className="w-[calc(100%-2rem)] max-w-sm rounded-sm bg-white text-[#07213D] shadow-2xl backdrop:bg-[#07213D]/40 backdrop:backdrop-blur-sm"
         >
           <div className="p-8">
             <h1 id="delete-title" className="text-lg font-extrabold text-[#07213D]">
@@ -268,7 +249,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                 autoFocus
                 onClick={() => deleteDialogRef.current?.close()}
                 disabled={deleting}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-[#07213D] hover:bg-slate-50 cursor-pointer"
+                className="rounded-sm border border-slate-200 px-4 py-2 text-sm font-semibold text-[#07213D] hover:bg-slate-50 cursor-pointer"
               >
                 Cancelar
               </button>
@@ -276,7 +257,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                 type="button"
                 onClick={() => handleDelete(deleteModalSlug)}
                 disabled={deleting}
-                className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                className="rounded-sm bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >
                 {deleting ? "A eliminar..." : "Eliminar"}
               </button>

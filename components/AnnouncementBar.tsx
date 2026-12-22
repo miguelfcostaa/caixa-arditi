@@ -11,7 +11,7 @@ interface AnnouncementBarProps {
 
 /** As animações (announcement-*) estão em globals.css: correm uma vez e param. */
 export function AnnouncementBar({ announcement, locale }: AnnouncementBarProps) {
-  const { text, link, color, icon } = announcement;
+  const { text, link, color, textColor, icon } = announcement;
   const content = (
     <span className="announcement-content relative mx-auto flex min-h-12 max-w-6xl items-center justify-center gap-3 px-4 py-2 text-sm font-bold leading-snug sm:px-6 sm:text-base lg:px-8">
       <AnnouncementIcon name={icon} className="announcement-icon h-5 w-5 shrink-0" />
@@ -31,7 +31,7 @@ export function AnnouncementBar({ announcement, locale }: AnnouncementBarProps) 
     <aside
       aria-label={locale === "en" ? "Announcement" : "Aviso"}
       className="announcement-bar relative w-full overflow-hidden"
-      style={{ backgroundColor: color, color: getTextColor(color) }}
+      style={{ backgroundColor: color, color: textColor || getTextColor(color) }}
     >
       {link ? (
         // O link ocupa a barra toda, de uma ponta à outra do ecrã.

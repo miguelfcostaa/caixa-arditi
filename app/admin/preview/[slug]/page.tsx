@@ -45,7 +45,7 @@ export default async function PreviewNoticiaPage({ params }: PreviewPageProps) {
       <div className="flex items-center gap-2 shrink-0">
         <Link
           href={`/admin/editar/${article.slug}`}
-          className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-1 rounded-sm border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
           <Edit2 className="h-3 w-3" />
           <span>Editar</span>
@@ -53,7 +53,7 @@ export default async function PreviewNoticiaPage({ params }: PreviewPageProps) {
 
         <Link
           href="/admin"
-          className="inline-flex items-center gap-1 rounded-md bg-[#07213D] px-2.5 py-1 text-xs font-semibold text-white shadow-2xs hover:bg-[#07213D]/90 transition-colors"
+          className="inline-flex items-center gap-1 rounded-sm bg-[#07213D] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#07213D]/90 transition-colors"
         >
           <ArrowLeft className="h-3 w-3" />
           <span>Voltar ao Painel</span>

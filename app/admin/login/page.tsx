@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
       {/* Cartão de login */}
       <div className="w-full max-w-[516px]">
         {error && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="mb-5 flex items-start gap-2.5 rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -74,7 +74,7 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="block h-12 w-full rounded-xl border border-slate-200 bg-white px-5 pr-12 text-sm text-[#07213D] placeholder:text-[#07213D]/25 shadow-sm transition-colors focus:border-[#F85308] focus:outline-hidden focus:ring-2 focus:ring-[#F85308]/20"
+                className="block h-12 w-full rounded-sm border border-[#07213D]/25 bg-white px-5 pr-12 text-sm text-[#07213D] placeholder:text-[#07213D]/25 transition-colors focus:border-[#F85308] focus:outline-hidden focus:ring-2 focus:ring-[#F85308]/20"
               />
 
               <button
@@ -93,7 +93,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#07213D] text-white shadow-sm transition-all hover:bg-[#07213D]/90 focus:outline-hidden focus:ring-2 focus:ring-[#F85308] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-[#07213D] text-white transition-all hover:bg-[#07213D]/90 focus:outline-hidden focus:ring-2 focus:ring-[#F85308] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
                 <LoaderCircle className="h-5 w-5 animate-spin" />

@@ -243,7 +243,7 @@ const NewsVideo = TiptapNode.create<{ deleteLabel: string }>({
       removeButton.type = "button";
       removeButton.textContent = this.options.deleteLabel;
       removeButton.className =
-        "mx-auto mt-2 block rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer";
+        "mx-auto mt-2 block rounded-sm border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 cursor-pointer";
       removeButton.addEventListener("click", () => {
         const pos = getPos();
         if (typeof pos === "number") {
@@ -551,18 +551,18 @@ export function RichTextEditor({
   };
 
   return (
-    <div ref={containerRef} className="relative mt-2 rounded-xl border border-slate-200 bg-white shadow-xs focus-within:border-[#F85308] focus-within:ring-2 focus-within:ring-[#F85308]/20 transition-all">
+    <div ref={containerRef} className="relative mt-2 rounded-sm border border-[#07213D]/25 bg-white focus-within:border-[#F85308] focus-within:ring-2 focus-within:ring-[#F85308]/20 transition-all">
       {/* Topo Flutuante (Barra de Ferramentas + Ajustes de Imagem) */}
-      <div className="sticky top-36 z-30 rounded-t-xl border-b border-slate-200/90 bg-white/95 backdrop-blur-md shadow-xs transition-shadow">
+      <div className="sticky top-36 z-30 rounded-t-sm border-b border-slate-200/90 bg-white/95 backdrop-blur-md transition-shadow">
         {/* Barra de Ferramentas WYSIWYG */}
         <div className="flex flex-wrap items-center gap-1 p-2 sm:gap-1.5">
         {/* Títulos / Estrutura */}
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors cursor-pointer ${
+          className={`flex h-8 items-center gap-1 rounded-sm px-2.5 text-xs font-bold transition-colors cursor-pointer ${
             editor.isActive("heading", { level: 2 })
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.h2}
@@ -573,9 +573,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={`flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold transition-colors cursor-pointer ${
+          className={`flex h-8 items-center gap-1 rounded-sm px-2.5 text-xs font-bold transition-colors cursor-pointer ${
             editor.isActive("heading", { level: 3 })
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.h3}
@@ -589,9 +589,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("bold")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.bold}
@@ -602,9 +602,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("italic")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.italic}
@@ -615,9 +615,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleUnderline().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("underline")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.underline}
@@ -628,9 +628,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("strike")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.strike}
@@ -644,9 +644,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("bulletList")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.bulletList}
@@ -657,9 +657,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("orderedList")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.orderedList}
@@ -670,9 +670,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("blockquote")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.blockquote}
@@ -683,7 +683,7 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D] transition-colors cursor-pointer"
+          className="flex h-8 w-8 items-center justify-center rounded-sm text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D] transition-colors cursor-pointer"
           title={t.divider}
         >
           <Minus className="h-4 w-4" />
@@ -695,9 +695,9 @@ export function RichTextEditor({
         <button
           type="button"
           onClick={setLink}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+          className={`flex h-8 w-8 items-center justify-center rounded-sm transition-colors cursor-pointer ${
             editor.isActive("link")
-              ? "bg-[#07213D] text-white shadow-xs"
+              ? "bg-[#07213D] text-white"
               : "text-[#07213D]/70 hover:bg-slate-200/60 hover:text-[#07213D]"
           }`}
           title={t.link}
@@ -709,7 +709,7 @@ export function RichTextEditor({
           <button
             type="button"
             onClick={() => editor.chain().focus().unsetLink().run()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
             title={t.unlink}
           >
             <Unlink className="h-4 w-4" />
@@ -723,7 +723,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => singleFileInputRef.current?.click()}
           disabled={uploading !== null}
-          className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
           title={t.insertImage}
         >
           {uploading === "image" ? (
@@ -746,7 +746,7 @@ export function RichTextEditor({
           type="button"
           onClick={() => videoFileInputRef.current?.click()}
           disabled={uploading !== null}
-          className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
+          className="flex h-8 items-center gap-1.5 rounded-sm px-2 text-xs font-semibold text-[#07213D]/80 hover:bg-[#F85308]/10 hover:text-[#F85308] transition-colors cursor-pointer disabled:opacity-50"
           title={t.insertVideo}
         >
           {uploading === "video" ? (
@@ -770,7 +770,7 @@ export function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#07213D]/50 hover:bg-slate-200/60 hover:text-[#07213D] disabled:opacity-30 transition-colors cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-[#07213D]/50 hover:bg-slate-200/60 hover:text-[#07213D] disabled:opacity-30 transition-colors cursor-pointer"
             title={t.undo}
           >
             <Undo className="h-3.5 w-3.5" />
@@ -779,7 +779,7 @@ export function RichTextEditor({
             type="button"
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#07213D]/50 hover:bg-slate-200/60 hover:text-[#07213D] disabled:opacity-30 transition-colors cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-sm text-[#07213D]/50 hover:bg-slate-200/60 hover:text-[#07213D] disabled:opacity-30 transition-colors cursor-pointer"
             title={t.redo}
           >
             <Redo className="h-3.5 w-3.5" />
@@ -808,7 +808,7 @@ export function RichTextEditor({
 
             {/* Barra que pode arrastar */}
             <div
-              className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-0.5 shadow-2xs"
+              className="flex items-center gap-1.5 rounded-sm border border-slate-200 bg-white px-2 py-0.5"
               onMouseDown={(e) => e.stopPropagation()}
             >
               <input
@@ -854,9 +854,9 @@ export function RichTextEditor({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => updateImageAttr({ width: val }, true)}
-                    className={`rounded-md px-2 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`rounded-sm px-2 py-1 text-[11px] font-bold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-[#07213D] text-white shadow-xs"
+                        ? "bg-[#07213D] text-white"
                         : "bg-white text-[#07213D] border border-slate-200 hover:border-slate-300"
                     }`}
                     title={val === "auto" ? t.autoWidthTitle : t.setWidthTitle(label)}
@@ -884,9 +884,9 @@ export function RichTextEditor({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => updateImageAttr({ height: val }, true)}
-                className={`rounded-md px-2 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                className={`rounded-sm px-2 py-1 text-[11px] font-bold transition-all cursor-pointer ${
                   activeImgAttrs.height === val || (val === "220px" && (!activeImgAttrs.height || activeImgAttrs.height === "220px"))
-                    ? "bg-[#07213D] text-white shadow-xs"
+                    ? "bg-[#07213D] text-white"
                     : "bg-white text-[#07213D] border border-slate-200 hover:border-slate-300"
                 }`}
                 title={val === "auto" ? t.autoHeightTitle : t.setHeightTitle(label)}
@@ -905,9 +905,9 @@ export function RichTextEditor({
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => updateImageAttr({ layout: "center" }, true)}
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold cursor-pointer ${
+              className={`flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-bold cursor-pointer ${
                 activeImgAttrs.layout === "center"
-                  ? "bg-[#07213D] text-white shadow-xs"
+                  ? "bg-[#07213D] text-white"
                   : "bg-white border border-slate-200 hover:border-slate-300"
               }`}
               title={t.centerTitle}
@@ -930,9 +930,9 @@ export function RichTextEditor({
                       : "calc(50% - 0.5rem)",
                 }, true)
               }
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold cursor-pointer ${
+              className={`flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-bold cursor-pointer ${
                 activeImgAttrs.layout === "side-by-side"
-                  ? "bg-[#07213D] text-white shadow-xs"
+                  ? "bg-[#07213D] text-white"
                   : "bg-white border border-slate-200 hover:border-slate-300"
               }`}
               title={t.sideBySideTitle}
@@ -970,7 +970,7 @@ export function RichTextEditor({
               setActiveImgAttrs(null);
               setSelectedImagePos(null);
             }}
-            className="ml-auto flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer border border-rose-200"
+            className="ml-auto flex items-center gap-1 rounded-sm bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer border border-rose-200"
             title={t.deleteTitle}
           >
             <Trash2 className="h-3.5 w-3.5 text-rose-600" />
@@ -981,7 +981,7 @@ export function RichTextEditor({
       </div>
 
       {/* Área Editável WYSIWYG */}
-      <EditorContent editor={editor} className="overflow-hidden rounded-b-xl" />
+      <EditorContent editor={editor} className="overflow-hidden rounded-b-sm" />
     </div>
   );
 }

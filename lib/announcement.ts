@@ -21,8 +21,10 @@ export interface Announcement {
   text: { pt: string; en: string };
   /** Opcional: página do site (/noticias), endereço https:// ou mailto:. */
   link: string;
-  /** Cor de fundo em hexadecimal (#rrggbb). A cor do texto é calculada. */
+  /** Cor de fundo em hexadecimal (#rrggbb). */
   color: string;
+  /** Cor da letra (#rrggbb). Vazia: escolhe-se a que se lê melhor sobre o fundo. */
+  textColor: string;
   icon: AnnouncementIconName;
 }
 
@@ -33,6 +35,7 @@ export const DEFAULT_ANNOUNCEMENT: Announcement = {
   text: { pt: "", en: "" },
   link: "",
   color: "#07213D",
+  textColor: "",
   icon: "megaphone",
 };
 
@@ -68,6 +71,7 @@ export function parseAnnouncement(
     text: { pt: str(text.pt), en: str(text.en) },
     link: normalizeLink(str(raw.link)),
     color: str(raw.color) || DEFAULT_ANNOUNCEMENT.color,
+    textColor: str(raw.textColor),
     icon: Object.hasOwn(ANNOUNCEMENT_ICONS, str(raw.icon))
       ? (str(raw.icon) as AnnouncementIconName)
       : DEFAULT_ANNOUNCEMENT.icon,
@@ -88,6 +92,9 @@ export function parseAnnouncement(
   if (!isValidColor(announcement.color)) {
     return { error: "Cor inválida. Use o formato #07213D." };
   }
+  if (announcement.textColor && !isValidColor(announcement.textColor)) {
+    return { error: "Cor da letra inválida. Use o formato #FFFFFF." };
+  }
   return { announcement };
 }
 
@@ -99,9 +106,14 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** Contraste entre duas cores, de 1 (iguais) a 21. Abaixo de 4,5 lê-se mal. */
+export function getContrast(a: string, b: string): number {
+  const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
 /** Escolhe branco ou azul-escuro, o que se ler melhor sobre a cor de fundo. */
 export function getTextColor(background: string): string {
   const dark = "#07213D";
-  const bg = luminance(background) + 0.05;
-  return 1.05 / bg >= bg / (luminance(dark) + 0.05) ? "#FFFFFF" : dark;
+  return getContrast("#FFFFFF", background) >= getContrast(dark, background) ? "#FFFFFF" : dark;
 }

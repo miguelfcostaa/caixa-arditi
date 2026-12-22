@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { ColorCodeField } from "@/components/admin/ColorCodeField";
 import { AnnouncementIcon } from "@/components/AnnouncementIcon";
 import {
   ANNOUNCEMENT_ICONS,
@@ -193,15 +194,12 @@ export function AnnouncementEditor({ initial }: { initial: Announcement }) {
                   className={swatchClass}
                 />
               ))}
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#07213D]/70 cursor-pointer">
-                <input
-                  type="color"
-                  value={isValidColor(draft.color) ? draft.color : "#07213D"}
-                  onChange={(e) => update({ color: e.target.value })}
-                  className="h-9 w-12 rounded-sm border border-[#07213D]/25 bg-white p-1 cursor-pointer"
-                />
-                Outra cor
-              </label>
+              <ColorCodeField
+                label="Cor da barra"
+                value={draft.color}
+                fallback="#07213D"
+                onChange={(color) => update({ color })}
+              />
             </div>
           </fieldset>
 <fieldset>
@@ -227,15 +225,13 @@ export function AnnouncementEditor({ initial }: { initial: Announcement }) {
                   className={swatchClass}
                 />
               ))}
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#07213D]/70 cursor-pointer">
-                <input
-                  type="color"
-                  value={isValidColor(draft.textColor) ? draft.textColor : getTextColor(draft.color)}
-                  onChange={(e) => update({ textColor: e.target.value })}
-                  className="h-9 w-12 rounded-sm border border-[#07213D]/25 bg-white p-1 cursor-pointer"
-                />
-                Outra cor
-              </label>
+              <ColorCodeField
+                label="Cor da letra"
+                value={draft.textColor}
+                fallback={getTextColor(draft.color)}
+                placeholder="Código, ex. #FFFFFF"
+                onChange={(textColor) => update({ textColor })}
+              />
             </div>
             <p role="status" className="mt-2 text-sm font-semibold text-amber-800 empty:hidden">
               {hardToRead && "Pouco contraste com a barra: pode ser difícil de ler."}

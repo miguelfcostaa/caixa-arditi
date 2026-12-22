@@ -43,6 +43,19 @@ export function isValidColor(color: string): boolean {
   return /^#[0-9a-f]{6}$/i.test(color);
 }
 
+/** Lê "#FDB913", "FDB913", "#FB1", "rgb(253, 185, 19)" ou "253, 185, 19". Devolve #RRGGBB ou null. */
+export function parseColorCode(code: string): string | null {
+  const text = code.trim();
+  const hex = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(text)?.[1];
+  if (hex) {
+    const full = hex.length === 3 ? hex.replace(/./g, "$&$&") : hex;
+    return `#${full.toUpperCase()}`;
+  }
+  const rgb = /^(?:rgb\(\s*)?(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/i.exec(text)?.slice(1).map(Number);
+  if (!rgb || rgb.some((n) => n > 255)) return null;
+  return `#${rgb.map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
 /** Aceita só ligações seguras (nunca javascript:, data:, nem //outro-site). */
 export function isValidLink(link: string): boolean {
   if (link === "" || /^\/(?![/\\])[^\s\\]*$/.test(link)) return true;

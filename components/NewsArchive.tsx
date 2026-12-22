@@ -79,10 +79,7 @@ export function NewsArchive({ articles }: { articles: NewsArticle[] }) {
               </div>
 
               <div className="flex flex-1 flex-col p-5">
-                <span className="text-xs font-bold uppercase tracking-wide text-[#F85308]">
-                  {article.category[locale] || article.category.pt}
-                </span>
-                <h2 className="mt-2 line-clamp-3 text-lg font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308]">
+                <h2 className="line-clamp-3 text-lg font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308]">
                   {title}
                 </h2>
 

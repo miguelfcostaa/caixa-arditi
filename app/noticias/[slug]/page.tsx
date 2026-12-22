@@ -53,7 +53,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: article.title.pt,
       description,
       publishedTime: article.publishedAt,
-      section: article.category.pt,
       images: [{ url: socialImage, alt: article.title.pt }],
     },
     twitter: {
@@ -87,9 +86,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
     datePublished: article.publishedAt,
     dateModified: article.publishedAt,
     url: canonicalUrl,
-    articleSection: article.category.pt,
     keywords: [
-      article.category.pt,
       "prevenção do cancro",
       "literacia em saúde",
       "tecnologias XR",

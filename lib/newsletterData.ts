@@ -10,10 +10,6 @@ export interface NewsArticle {
     pt: string;
     en: string;
   };
-  category: {
-    pt: string;
-    en: string;
-  };
   date: {
     pt: string;
     en: string;
@@ -43,10 +39,6 @@ const allNewsArticles: NewsArticle[] = sortByDateDesc(
     title: {
       pt: item.title?.pt || "",
       en: item.title?.en || item.title?.pt || "",
-    },
-    category: {
-      pt: item.category?.pt || "",
-      en: item.category?.en || item.category?.pt || "",
     },
     date: {
       pt: item.date?.pt || "",

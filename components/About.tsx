@@ -9,7 +9,7 @@ export function About() {
   return (
     <section
       id="sobre"
-      className="relative flex min-h-screen flex-col justify-center border-t border-slate-200/60 bg-[#F5F2EE] py-16 sm:py-24 lg:py-32 scroll-mt-20"
+      className="relative flex min-h-screen flex-col justify-center border-t border-slate-200/60 bg-[#F5F2EE] py-10 sm:py-14 lg:py-16 scroll-mt-20"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">

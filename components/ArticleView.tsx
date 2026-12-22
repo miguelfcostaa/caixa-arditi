@@ -53,7 +53,7 @@ export function ArticleView({
         announcement={announcement}
       />
 
-      <main className={`flex-1 pb-20 sm:pb-24 ${banner ? "pt-36 sm:pt-40" : "pt-28 sm:pt-32"}`}>
+      <main id="conteudo" className={`flex-1 pb-20 sm:pb-24 ${banner ? "pt-36 sm:pt-40" : "pt-28 sm:pt-32"}`}>
         {/* Contentor com largura padrão uniforme max-w-6xl de todo o site */}
         <article className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           {/* Botão de retroceder */}
@@ -78,7 +78,7 @@ export function ArticleView({
               src={article.image}
               alt={title}
               priority
-         
+              sizes="(max-width: 1152px) 100vw, 1152px"
               className="h-full w-full object-cover object-center"
             />
           </div>
@@ -118,11 +118,8 @@ export function ArticleView({
                       />
                     </div>
 
-                    <div className="flex min-h-40 flex-1 flex-col p-4 sm:p-5">
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-[#F85308] sm:text-xs">
-                        {other.category[locale] || other.category.pt}
-                      </span>
-                      <h3 className="mt-2 line-clamp-3 text-base font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308] sm:text-lg">
+                    <div className="flex min-h-34 flex-1 flex-col p-4 sm:p-5">
+                      <h3 className="line-clamp-3 text-base font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308] sm:text-lg">
                         {other.title[locale] || other.title.pt}
                       </h3>
 

@@ -44,7 +44,8 @@ export function NewsImage({
       fill
       sizes={sizes}
       className={className}
-      priority={priority}
+      loading={priority ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
       unoptimized={unoptimized}
     />
   );

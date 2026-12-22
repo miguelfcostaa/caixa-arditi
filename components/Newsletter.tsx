@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -11,6 +11,23 @@ import { getCardImage } from "@/lib/newsImage";
 export function Newsletter({ articles }: { articles: NewsArticle[] }) {
   const { locale, t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Só anuncia depois de o utilizador mudar de notícia, nunca ao abrir a página.
+  const [hasMoved, setHasMoved] = useState(false);
+  const activeLinkRef = useRef<HTMLAnchorElement>(null);
+  const focusActive = useRef(false);
+
+  // O cartão lateral deixa de ser botão ao passar para o centro: o foco segue-o.
+  useEffect(() => {
+    if (!focusActive.current) return;
+    focusActive.current = false;
+    activeLinkRef.current?.focus({ preventScroll: true });
+  }, [currentIndex]);
+
+  const goTo = (index: number) => {
+    setHasMoved(true);
+    setCurrentIndex(index);
+  };
 
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
@@ -28,14 +45,12 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
 
   // Avançar com "dar a volta" (loop circular)
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % articles.length);
+    goTo((currentIndex + 1) % articles.length);
   };
 
   // Recuar com "dar a volta" (loop circular)
   const handlePrev = () => {
-    setCurrentIndex(
-      (prev) => (prev - 1 + articles.length) % articles.length,
-    );
+    goTo((currentIndex - 1 + articles.length) % articles.length);
   };
 
   const getSlidePosition = (index: number) => {
@@ -74,7 +89,7 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
   return (
     <section
       id="newsletter"
-      className="relative border-t border-slate-200/60 bg-[#FCFAF9] py-16 sm:py-24 lg:py-32 scroll-mt-20"
+      className="relative border-t border-slate-200/60 bg-[#FCFAF9] py-10 sm:py-14 lg:py-16 scroll-mt-20"
     >
       <div id="noticias" className="absolute -top-20" />
       <div className="mx-auto max-w-6xl">
@@ -102,7 +117,10 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
           <>
             {/* Zona do Carousel: notícia principal com prévias laterais */}
             <div
-              className="relative mt-5 h-[350px] overflow-hidden sm:mt-12 sm:h-[500px] lg:h-[540px]"
+              role={isCarousel ? "region" : undefined}
+              aria-roledescription={isCarousel ? t("newsletter.carousel") : undefined}
+              aria-label={isCarousel ? t("newsletter.title") : undefined}
+              className="relative mt-5 h-[350px] overflow-hidden sm:mt-12 sm:h-[470px] lg:h-[490px]"
               onTouchStart={isCarousel ? handleTouchStart : undefined}
               onTouchMove={isCarousel ? handleTouchMove : undefined}
               onTouchEnd={isCarousel ? handleTouchEnd : undefined}
@@ -145,11 +163,8 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
                   />
                 </div>
 
-                <div className="flex min-h-36 flex-1 flex-col p-4 sm:min-h-40 sm:p-5">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-[#F85308] sm:text-xs">
-                    {item.category[locale] || item.category.pt}
-                  </span>
-                  <h3 className="mt-2 line-clamp-3 text-[15px] font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308] sm:line-clamp-2 sm:text-lg lg:text-xl">
+                <div className="flex min-h-30 flex-1 flex-col p-4 sm:min-h-34 sm:p-5">
+                  <h3 className="line-clamp-3 text-[15px] font-bold leading-snug text-[#07213D] transition-colors group-hover:text-[#F85308] sm:line-clamp-2 sm:text-lg lg:text-xl">
                     {item.title[locale] || item.title.pt}
                   </h3>
 
@@ -174,11 +189,12 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
             return (
               <div
                 key={item.slug}
-                className={`absolute top-1/2 left-1/2 w-[74%] will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:w-[66%] lg:w-[52%] ${positionClasses}`}
+                className={`absolute top-1/2 left-1/2 w-[74%] will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:w-[60%] lg:w-[46%] ${positionClasses}`}
                 aria-hidden={position === "hidden" ? true : undefined}
               >
                 {isActive ? (
                   <Link
+                    ref={activeLinkRef}
                     href={`/noticias/${item.slug}`}
                     className="block cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308] focus-visible:ring-offset-4"
                   >
@@ -187,7 +203,10 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
                 ) : isPrevious || isNext ? (
                   <button
                     type="button"
-                    onClick={() => setCurrentIndex(index)}
+                    onClick={() => {
+                      focusActive.current = true;
+                      goTo(index);
+                    }}
                     className="block w-full cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308] focus-visible:ring-offset-4"
                     aria-label={
                       locale === "pt"
@@ -226,23 +245,34 @@ export function Newsletter({ articles }: { articles: NewsArticle[] }) {
               )}
             </div>
 
+            <p role="status" className="sr-only">
+              {hasMoved &&
+                `${currentIndex + 1} / ${articles.length}: ${
+                  articles[currentIndex].title[locale] || articles[currentIndex].title.pt
+                }`}
+            </p>
+
             {/* Paginação limitada */}
             {isCarousel && (
               <div className="mt-5 flex items-center justify-center sm:mt-7">
-                <div className="flex min-w-28 items-center justify-center gap-2">
+                <div className="flex min-w-28 items-center justify-center">
                   {visibleDotIndexes.map((idx) => (
                     <button
                       key={articles[idx].slug}
                       type="button"
-                      onClick={() => setCurrentIndex(idx)}
-                      className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 focus:outline-hidden ${
-                        currentIndex === idx
-                          ? "w-8 bg-[#F85308]"
-                          : "w-2.5 bg-slate-300 hover:bg-slate-400"
-                      }`}
+                      onClick={() => goTo(idx)}
+                      className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308]"
                       aria-label={`${t("newsletter.goToSlide")} ${idx + 1}`}
                       aria-current={currentIndex === idx ? "true" : undefined}
-                    />
+                    >
+                      <span
+                        className={`h-2.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                          currentIndex === idx
+                            ? "w-8 bg-[#F85308]"
+                            : "w-2.5 bg-slate-300 group-hover/dot:bg-slate-400"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
               </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { User, HeartHandshake, Code2, Palette, Handshake, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { Modal } from "@/components/Modal";
 
 interface TeamMember {
   id: string;
@@ -24,29 +25,12 @@ function BioModal({
   member,
   onClose,
 }: {
-  member: TeamMember | null;
+  member: TeamMember;
   onClose: () => void;
 }) {
   const { locale, t } = useLanguage();
 
-  useEffect(() => {
-    if (!member) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [member, onClose]);
-
-  if (!member) return null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Resolve a biografia conforme o idioma atual (com fallback para o outro idioma se vazio)
   const currentBio = (() => {
@@ -56,26 +40,19 @@ function BioModal({
   })();
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-member-name"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+    <Modal
+      dialogRef={dialogRef}
+      labelledBy="modal-member-name"
+      onClose={onClose}
+      dismissOutside
+      className="h-[500px] max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-hidden rounded-2xl bg-[#FCFAF9] text-[#07213D] shadow-2xl ring-1 ring-slate-200/80 backdrop:bg-[#07213D]/60 backdrop:backdrop-blur-xs sm:h-[530px] sm:rounded-3xl"
     >
-      {/* Fundo escurecido (Backdrop) */}
-      <div
-        className="fixed inset-0 bg-[#07213D]/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Janela de Biografia - Mais larga (max-w-2xl) com altura fixa e scroll suave */}
-      <div className="relative z-10 flex h-[500px] sm:h-[530px] max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-[#FCFAF9] p-5 sm:p-8 shadow-2xl ring-1 ring-slate-200/80 transition-all animate-in zoom-in-95 duration-200">
+      <div className="relative flex h-full flex-col p-5 sm:p-8">
         {/* Botão de Fechar fixo */}
         <button
           type="button"
-          onClick={onClose}
-          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-[#07213D] transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#F85308]"
+          onClick={() => dialogRef.current?.close()}
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-[#07213D] transition-colors cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308]"
           aria-label={t("team.close")}
         >
           <X className="h-5 w-5" />
@@ -102,12 +79,12 @@ function BioModal({
           </div>
 
           <div className="flex-1">
-            <h3
+            <h1
               id="modal-member-name"
               className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#07213D]"
             >
               {member.name}
-            </h3>
+            </h1>
             <p className="mt-0.5 text-xs sm:text-sm font-semibold text-slate-600">
               {member.role}
             </p>
@@ -117,17 +94,25 @@ function BioModal({
         {/* Divisória subtil fixa */}
         <div className="my-4 sm:my-5 h-px w-full shrink-0 bg-slate-200/80" />
 
-        {/* Corpo da Biografia com Scroll Fixo */}
-        <div className="flex-1 overflow-y-auto pr-2 sm:pr-3 space-y-3">
-          <h4 className="text-xs font-bold uppercase tracking-[0.15em] text-[#07213D]/70 sticky top-0 bg-[#FCFAF9] py-0.5">
-            {t("team.bioTitle")}
-          </h4>
+        {/* O título fica fora da zona que desliza, para o espaço por baixo ser sempre o mesmo */}
+        <h2
+          id="modal-bio-title"
+          className="mb-3 shrink-0 py-0.5 text-xs font-bold uppercase tracking-[0.15em] text-[#07213D]/70"
+        >
+          {t("team.bioTitle")}
+        </h2>
+        <div
+          tabIndex={0}
+          role="group"
+          aria-labelledby="modal-bio-title"
+          className="min-h-0 flex-1 overflow-y-auto rounded-sm pr-2 outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#F85308] sm:pr-3"
+        >
           <p className="text-sm leading-relaxed text-slate-700 whitespace-pre-line text-justify">
             {currentBio}
           </p>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -175,7 +160,7 @@ function MemberCard({
       <button
         type="button"
         onClick={() => onOpenBio(member)}
-        className="text-sm font-bold text-[#07213D] transition-colors group-hover:text-[#F85308] hover:text-[#F85308] sm:text-lg cursor-pointer focus:outline-hidden"
+        className="text-sm font-bold text-[#07213D] transition-colors group-hover:text-[#F85308] hover:text-[#F85308] sm:text-lg cursor-pointer rounded-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308]"
       >
         {member.name}
       </button>
@@ -363,7 +348,7 @@ export function Team() {
   const selectedMember = allMembers.find((m) => m.id === selectedMemberId) || null;
 
   return (
-    <section id="equipa" className="relative border-t border-slate-200/60 bg-[#FCFAF9] py-16 sm:py-24 lg:py-32 scroll-mt-20">
+    <section id="equipa" className="relative border-t border-slate-200/60 bg-[#FCFAF9] py-10 sm:py-14 lg:py-16 scroll-mt-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Cabeçalho */}
         <div className="text-center">
@@ -480,10 +465,12 @@ export function Team() {
       </div>
 
       {/* Modal / Popup de Biografia */}
-      <BioModal
-        member={selectedMember}
-        onClose={() => setSelectedMemberId(null)}
-      />
+      {selectedMember && (
+        <BioModal
+          member={selectedMember}
+          onClose={() => setSelectedMemberId(null)}
+        />
+      )}
     </section>
   );
 }

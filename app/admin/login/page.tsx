@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#FCFAF9] px-4 py-14">
       {/* Logo + Identidade */}
       <Link href="/" className="mb-12 flex flex-col items-center transition-opacity hover:opacity-80">
-        <Image src="/logo.ico" alt="Logo Projeto C.A.I.X.A." width={96} height={96} className="h-24 w-24 object-contain" priority />
+        <Image src="/logo.ico" alt="Logo Projeto C.A.I.X.A." width={96} height={96} className="h-24 w-24 object-contain" loading="eager" />
       </Link>
 
       {/* Cartão de login */}

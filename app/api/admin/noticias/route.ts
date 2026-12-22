@@ -35,10 +35,6 @@ function normalizeArticle(
       pt: titlePt.trim(),
       en: data.title?.en?.trim() || titlePt.trim(),
     },
-    category: {
-      pt: data.category?.pt?.trim() || "Geral",
-      en: data.category?.en?.trim() || data.category?.pt?.trim() || "General",
-    },
     date: {
       pt: data.date?.pt?.trim() || "",
       en: data.date?.en?.trim() || data.date?.pt?.trim() || "",

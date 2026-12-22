@@ -29,7 +29,7 @@ export function AdminNavbar() {
           href="/admin"
           className="flex items-center gap-3 font-bold text-[#07213D] transition-opacity hover:opacity-80"
         >
-          <Image src="/logo.ico" alt="C.A.I.X.A." width={57} height={48} className="h-12 w-auto" unoptimized priority />
+          <Image src="/logo.ico" alt="C.A.I.X.A." width={57} height={48} className="h-12 w-auto" unoptimized loading="eager" />
           <h1>Administração</h1>
         </Link>
 

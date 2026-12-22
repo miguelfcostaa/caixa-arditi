@@ -36,7 +36,7 @@ export function Hero() {
               onClick={(e) => {
                 e.preventDefault();
                 const el = document.getElementById("sobre");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
+                if (el) el.scrollIntoView();
                 window.history.replaceState(null, "", "/");
               }}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F85308] px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#F85308]/25 transition-all hover:bg-[#e04804] hover:shadow-xl hover:shadow-[#F85308]/30 hover:-translate-y-0.5 cursor-pointer"

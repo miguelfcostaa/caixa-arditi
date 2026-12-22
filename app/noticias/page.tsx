@@ -80,7 +80,7 @@ export default async function NewsPage() {
         }}
       />
       <Navbar announcement={await loadActiveAnnouncement()} />
-      <main className="flex-1 pb-20 pt-32 sm:pb-24 sm:pt-36">
+      <main id="conteudo" className="flex-1 pb-20 pt-32 sm:pb-24 sm:pt-36">
         <NewsArchive articles={articles} />
       </main>
       <Footer />

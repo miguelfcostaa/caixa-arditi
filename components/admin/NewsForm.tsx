@@ -28,26 +28,6 @@ const MONTH_NAMES_EN = [
 "July", "August", "September", "October", "November", "December",
 ];
 
-const CATEGORY_SUGGESTIONS_PT = [
-"Iniciativas Comunitárias",
-"Parcerias Institucionais",
-"Investigação & Validação Clínica",
-"Conferências & Ciência",
-"Educação & Comunidade",
-"Tecnologia & Inovação",
-"Publicações Científicas",
-];
-
-const CATEGORY_SUGGESTIONS_EN = [
-"Community Initiatives",
-"Institutional Partnerships",
-"Research & Clinical Validation",
-"Conferences & Science",
-"Education & Community",
-"Technology & Innovation",
-"Scientific Publications",
-];
-
 /** "2026-12-22" -> "Dezembro 2026" */
 function monthLabel(date: string, months: string[]): string {
 const [year, month] = date.split("-");
@@ -97,10 +77,6 @@ const [slug, setSlug] = useState(initialArticle?.slug || "");
 // Títulos
 const [titlePt, setTitlePt] = useState(initialArticle?.title.pt || "");
 const [titleEn, setTitleEn] = useState(initialArticle?.title.en || "");
-
-// Categorias
-const [categoryPt, setCategoryPt] = useState(initialArticle?.category.pt || "");
-const [categoryEn, setCategoryEn] = useState(initialArticle?.category.en || "");
 
 // Rótulos de data
 const [datePt, setDatePt] = useState(
@@ -211,10 +187,6 @@ const handleSubmit = async (e?: React.FormEvent, isPreview = false) => {
         pt: titlePt.trim(),
         en: titleEn.trim() || titlePt.trim(),
         },
-        category: {
-        pt: categoryPt.trim() || "Geral",
-        en: categoryEn.trim() || categoryPt.trim() || "General",
-        },
         date: {
         pt: datePt.trim() || publishedAt,
         en: dateEn.trim() || datePt.trim() || publishedAt,
@@ -254,7 +226,7 @@ const handleSubmit = async (e?: React.FormEvent, isPreview = false) => {
         ? "Guardada só neste computador."
         : articlePayload.status === "publicada"
         ? "Guardada e publicada no site."
-        : "Guardada. Fica por publicar.",
+        : "Guardada como rascunho.",
     );
     setSavedStatus(articlePayload.status ?? null);
 
@@ -296,7 +268,7 @@ const isPt = activeTab === "pt";
 return (
     <form onSubmit={(e) => handleSubmit(e, false)}>
     {/* Título e ações numa linha, sempre visível por baixo do topo */}
-    <div className="sticky top-20 z-35 -mx-4 mb-6 border-b border-[#07213D]/10 bg-white/95 px-4 backdrop-blur-md sm:mx-0 sm:px-0">
+    <div className="sticky top-20 z-35 -mx-4 mb-6 bg-white/95 px-4 backdrop-blur-md sm:mx-0 sm:px-0">
         <div className="flex h-16 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -317,7 +289,7 @@ return (
                 aria-hidden="true"
                 className={`h-2 w-2 rounded-full ${savedStatus === "publicada" ? "bg-emerald-500" : "bg-amber-500"}`}
                 />
-                {savedStatus === "publicada" ? "No site" : "Por publicar"}
+                {savedStatus === "publicada" ? "Publicado" : "Rascunho"}
             </span>
             )}
         </div>
@@ -504,12 +476,12 @@ return (
         {/* O que decide onde e quando aparece */}
         <aside className="space-y-8 text-sm font-semibold text-[#07213D] lg:sticky lg:top-42">
         <fieldset>
-            <legend className="text-xl font-extrabold">Onde fica</legend>
+            <legend className="text-xl font-extrabold">Estado</legend>
             <div className="mt-3 grid gap-2">
             {(
                 [
-                ["publicada", "No site", "Toda a gente vê"],
-                ["rascunho", "Por publicar", "Só se vê neste painel"],
+                ["publicada", "Publicado", "Toda a gente vê"],
+                ["rascunho", "Rascunho", "Só se vê neste painel"],
                 ] as const
             ).map(([value, label, hint]) => (
                 <label
@@ -565,42 +537,6 @@ return (
                 />
             </label>
             </div>
-        </fieldset>
-
-        <fieldset>
-            <legend className="text-xl font-extrabold">Categoria</legend>
-            <label className="mt-3 block">
-            Em português
-            <input
-                type="text"
-                list="cat-suggestions-pt"
-                value={categoryPt}
-                onChange={(e) => setCategoryPt(e.target.value)}
-                placeholder="Iniciativas Comunitárias"
-                className={fieldClass}
-            />
-            </label>
-            <label className="mt-4 block">
-            Em inglês
-            <input
-                type="text"
-                list="cat-suggestions-en"
-                value={categoryEn}
-                onChange={(e) => setCategoryEn(e.target.value)}
-                placeholder="Community Initiatives"
-                className={fieldClass}
-            />
-            </label>
-            <datalist id="cat-suggestions-pt">
-            {CATEGORY_SUGGESTIONS_PT.map((c) => (
-                <option key={c} value={c} />
-            ))}
-            </datalist>
-            <datalist id="cat-suggestions-en">
-            {CATEGORY_SUGGESTIONS_EN.map((c) => (
-                <option key={c} value={c} />
-            ))}
-            </datalist>
         </fieldset>
 
         <div>

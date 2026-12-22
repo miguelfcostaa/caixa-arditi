@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, Eye, ExternalLink } from "lucide-react";
 import { NewsArticle } from "@/lib/newsletterData";
 import { NewsImage } from "@/components/NewsImage";
+import { Modal } from "@/components/Modal";
 import { getCardImage } from "@/lib/newsImage";
 
 interface NewsListClientProps {
@@ -19,6 +20,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
   const [deleteModalSlug, setDeleteModalSlug] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
 
   const publishedCount = news.filter((n) => n.status === "publicada").length;
   const draftCount = news.filter((n) => n.status === "rascunho").length;
@@ -161,10 +163,6 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                         {isPublished ? "Publicada" : "Rascunho"}
                       </span>
                       <span className="text-xs text-[#07213D]/40">
-                        {article.category.pt}
-                      </span>
-                      <span className="text-xs text-[#07213D]/30">·</span>
-                      <span className="text-xs text-[#07213D]/40">
                         {article.publishedAt}
                       </span>
                     </div>
@@ -188,6 +186,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Ver no website"
+                      aria-label={`Ver no website: ${article.title.pt}`}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-[#07213D]/50 transition-colors hover:border-[#07213D]/20 hover:text-[#07213D]"
                     >
                       <ExternalLink className="h-4 w-4" />
@@ -198,6 +197,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="Pré-visualizar rascunho"
+                      aria-label={`Pré-visualizar rascunho: ${article.title.pt}`}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-[#07213D]/50 transition-colors hover:border-[#07213D]/20 hover:text-[#07213D]"
                     >
                       <Eye className="h-4 w-4" />
@@ -208,6 +208,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                   <Link
                     href={`/admin/editar/${article.slug}`}
                     title="Editar notícia"
+                    aria-label={`Editar: ${article.title.pt}`}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#07213D] transition-colors hover:bg-[#07213D] hover:text-white hover:border-[#07213D]"
                   >
                     <Edit2 className="h-3.5 w-3.5" />
@@ -217,8 +218,12 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
                   {/* Eliminar */}
                   <button
                     type="button"
-                    onClick={() => setDeleteModalSlug(article.slug)}
+                    onClick={() => {
+                      setActionError(null);
+                      setDeleteModalSlug(article.slug);
+                    }}
                     title="Eliminar notícia"
+                    aria-label={`Eliminar notícia: ${article.title.pt}`}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#07213D]/30 transition-colors hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -232,11 +237,17 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
 
       {/* Modal de confirmação de eliminação */}
       {deleteModalSlug && targetArticleToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#07213D]/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
-            <h3 className="text-lg font-extrabold text-[#07213D]">
+        <Modal
+          dialogRef={deleteDialogRef}
+          labelledBy="delete-title"
+          onClose={() => setDeleteModalSlug(null)}
+          locked={deleting}
+          className="w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white text-[#07213D] shadow-2xl backdrop:bg-[#07213D]/40 backdrop:backdrop-blur-sm"
+        >
+          <div className="p-8">
+            <h1 id="delete-title" className="text-lg font-extrabold text-[#07213D]">
               Eliminar notícia?
-            </h3>
+            </h1>
             <p className="mt-2 text-sm text-[#07213D]/60 leading-relaxed">
               Tem a certeza que pretende eliminar{" "}
               <strong className="text-[#07213D]">
@@ -245,10 +256,17 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
               ? Esta ação não pode ser desfeita localmente.
             </p>
 
+            {actionError && (
+              <p role="alert" className="mt-4 text-sm font-semibold text-rose-700">
+                {actionError}
+              </p>
+            )}
+
             <div className="mt-7 flex items-center justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setDeleteModalSlug(null)}
+                autoFocus
+                onClick={() => deleteDialogRef.current?.close()}
                 disabled={deleting}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-[#07213D] hover:bg-slate-50 cursor-pointer"
               >
@@ -264,7 +282,7 @@ export function NewsListClient({ initialNews }: NewsListClientProps) {
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

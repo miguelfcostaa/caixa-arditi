@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -19,6 +19,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
   const pathname = usePathname();
   const { t, locale } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
 
@@ -72,6 +73,17 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
   // Se o utilizador navegou a partir de outra página (ex: /noticias/[slug]), efetua o scroll suave ao chegar à Home
   useEffect(() => {
     if (pathname === "/") {
@@ -81,7 +93,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
           sessionStorage.removeItem("caixa_scroll_target");
           setTimeout(() => {
             if (targetId === "inicio" || targetId === "hero") {
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({ top: 0 });
               setActiveSection("inicio");
             } else {
               const el =
@@ -89,7 +101,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
                 (targetId === "noticias" ? document.getElementById("newsletter") : null) ||
                 (targetId === "newsletter" ? document.getElementById("newsletter") : null);
               if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
+                el.scrollIntoView();
                 setActiveSection(targetId === "newsletter" ? "noticias" : targetId);
               }
             }
@@ -115,7 +127,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
     } else {
       const executeScroll = () => {
         if (sectionId === "inicio" || sectionId === "hero") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0 });
           setActiveSection("inicio");
         } else {
           const element =
@@ -123,7 +135,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
             (sectionId === "noticias" ? document.getElementById("newsletter") : null) ||
             (sectionId === "newsletter" ? document.getElementById("newsletter") : null);
           if (element) {
-            element.scrollIntoView({ behavior: "smooth" });
+            element.scrollIntoView();
             setActiveSection(sectionId === "newsletter" ? "noticias" : sectionId);
           }
         }
@@ -152,6 +164,12 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
   // margem negativa (a sua altura) deixa-o sobreposto ao conteúdo da página.
   return (
     <>
+    <a
+      href="#conteudo"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-[#07213D] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+    >
+      {t("navbar.skipToContent")}
+    </a>
     {announcement && (
       <AnnouncementBar announcement={announcement} locale={locale} />
     )}
@@ -174,7 +192,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
 
         {/* Lado Direito Desktop: Links e Seletor de Idioma */}
         <div className="hidden items-center gap-5 lg:gap-7 md:flex">
-          <nav className="flex items-center gap-5 lg:gap-7">
+          <nav aria-label={t("navbar.label")} className="flex items-center gap-5 lg:gap-7">
             {navLinks.map((link) => {
               const isActive = pathname === "/" && activeSection === link.id;
               return (
@@ -182,6 +200,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
                   key={link.id}
                   href="/"
                   onClick={(e) => handleNavClick(e, link.id)}
+                  aria-current={isActive ? "true" : undefined}
                   className={`relative py-1 text-sm font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? "text-[#F85308]"
@@ -209,9 +228,12 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
           <LanguageSelector />
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center rounded-lg p-2 text-[#07213D] hover:bg-slate-100 focus:outline-hidden cursor-pointer"
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? "menu-principal" : undefined}
+            className="inline-flex items-center justify-center rounded-lg p-2 text-[#07213D] hover:bg-slate-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#F85308] cursor-pointer"
             aria-label={t("navbar.openMenu")}
           >
             {mobileMenuOpen ? (
@@ -225,8 +247,8 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
 
       {/* Menu Dropdown Mobile */}
       {mobileMenuOpen && (
-        <div className="absolute inset-x-0 top-full border-t border-slate-200/60 bg-[#FCFAF9] px-4 pt-3 pb-6 shadow-lg md:hidden">
-          <nav className="flex flex-col space-y-2">
+        <div id="menu-principal" className="absolute inset-x-0 top-full border-t border-slate-200/60 bg-[#FCFAF9] px-4 pt-3 pb-6 shadow-lg md:hidden">
+          <nav aria-label={t("navbar.label")} className="flex flex-col space-y-2">
             {navLinks.map((link) => {
               const isActive = pathname === "/" && activeSection === link.id;
               return (
@@ -234,6 +256,7 @@ export function Navbar({ topOffset = "top-0", announcement }: NavbarProps) {
                   key={link.id}
                   href="/"
                   onClick={(e) => handleNavClick(e, link.id)}
+                  aria-current={isActive ? "true" : undefined}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold cursor-pointer ${
                     isActive
                       ? "bg-[#F85308]/10 text-[#F85308]"

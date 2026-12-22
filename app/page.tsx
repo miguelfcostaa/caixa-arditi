@@ -84,7 +84,7 @@ export default async function Home() {
       <Navbar announcement={announcement} />
 
       {/* Conteúdo Principal Informativo */}
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         {/* 1. Hero com apresentação do Projeto C.A.I.X.A. */}
         <Hero />
 

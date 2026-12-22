@@ -42,13 +42,13 @@ export function Footer() {
       router.push("/");
     } else {
       if (sectionId === "inicio" || sectionId === "hero") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0 });
       } else {
         const element =
           document.getElementById(sectionId) ||
           (sectionId === "noticias" ? document.getElementById("newsletter") : null);
         if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
+          element.scrollIntoView();
         }
       }
       window.history.replaceState(null, "", "/");

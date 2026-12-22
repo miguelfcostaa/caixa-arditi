@@ -10,7 +10,9 @@ export const translations = {
       news: "Notícias",
       contact: "Contacto",
       logoAlt: "Logo do Projeto C.A.I.X.A.",
-      openMenu: "Abrir menu de navegação",
+      openMenu: "Menu de navegação",
+      label: "Principal",
+      skipToContent: "Saltar para o conteúdo",
       selectLanguage: "Selecionar idioma",
     },
     hero: {
@@ -60,6 +62,7 @@ export const translations = {
     newsletter: {
         title: "Notícias & Eventos",
         goToSlide: "Ir para a notícia",
+        carousel: "carrossel",
     },
     footer: {
         contactTitle: "Contacto",
@@ -87,7 +90,9 @@ export const translations = {
         news: "News",
         contact: "Contact",
         logoAlt: "C.A.I.X.A. Project logo",
-        openMenu: "Open navigation menu",
+        openMenu: "Navigation menu",
+        label: "Primary",
+        skipToContent: "Skip to content",
         selectLanguage: "Select language",
     },
     hero: {
@@ -138,6 +143,7 @@ export const translations = {
     newsletter: {
         title: "News & Events",
         goToSlide: "Go to article",
+        carousel: "carousel",
     },
     footer: {
         contactTitle: "Contact",

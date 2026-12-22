@@ -1,10 +1,11 @@
 {
-  "enabled": false,
+  "enabled": true,
   "text": {
-    "pt": "Estamos a recrutar pessoas para um estudo! Participa!",
-    "en": ""
+    "pt": "Pais, professores e profissionais de saúde: participem no nosso focus group!",
+    "en": "Parents, teachers and healthcare professionals: join our focus group!"
   },
-  "link": "https://caixa.arditi.pt",
-  "color": "#1D4ED8",
-  "icon": "megaphone"
+  "link": "https://forms.cloud.microsoft/e/RXPBwAVtYk",
+  "color": "#F85308",
+  "textColor": "#FFFFFF",
+  "icon": "users"
 }

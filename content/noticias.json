@@ -109,31 +109,5 @@
         "<p>The C.A.I.X.A. Project has established a collaboration with the Portuguese League Against Cancer (LPCC), through its Madeira Regional Branch, to integrate the institution's specialised knowledge into the development of educational experiences focused on cancer prevention among children.</p><p>This collaboration marks an important milestone for the project, bringing scientific research and technological development closer to the LPCC's expertise, built over decades of work in cancer prevention. The institution's involvement contributes to the development and validation of scientific and educational content, ensuring that the information presented to children is accurate, accessible, and age-appropriate.</p><p>Using extended reality (XR) technologies and serious games, the project seeks to explore new approaches to health education. In this context, the collaboration with the LPCC supports exploration of topics such as cancer risk factors, the importance of healthy lifestyles, and preventive measures that can be adopted from an early age. This knowledge is incorporated into interactive activities designed to spark children's curiosity and facilitate understanding of concepts that can be challenging to communicate through conventional educational methods.</p><p>The partnership is also particularly relevant for its potential to bring these educational experiences closer to the school community in the Autonomous Region of Madeira. The LPCC's involvement creates opportunities to support the dissemination and implementation of the developed tools in awareness-raising settings, such as schools and children's initiatives, helping extend the impact of the research beyond the academic environment.</p><p>This collaboration strengthens the connection between scientific research and healthcare institutions, encouraging the exchange of knowledge and expertise that contributes to the development of innovative educational solutions. Ultimately, the aim is to make health education more accessible, engaging, and suited to younger generations, while raising awareness of the importance of prevention from an early age.</p>"
       ]
     }
-  },
-  {
-    "slug": "workshop-com-profissionais-de-saude",
-    "status": "rascunho",
-    "publishedAt": "2026-09-01",
-    "title": {
-      "pt": "Workshop com Profissionais de Saúde",
-      "en": "Workshop with Healthcare Professionals"
-    },
-    "date": {
-      "pt": "Setembro 2026",
-      "en": "September 2026"
-    },
-    "image": "/images/image2.jpg",
-    "content": {
-      "pt": [
-        "Investigadores e psicólogos da equipa do Projeto C.A.I.X.A. reuniram-se com profissionais de saúde e especialistas em pediatria e oncologia para validação dos módulos interativos.",
-        "A sessão centrou-se na análise neuropsicológica das mecânicas de jogo e na avaliação do impacto cognitivo e emocional das experiências de realidade estendida (XR) em contexto pediátrico.",
-        "Os contributos técnicos recolhidos permitem calibrar com precisão os estímulos visuais e a narrativa pedagógica, assegurando uma experiência segura, informativa e motivadora."
-      ],
-      "en": [
-        "Researchers and psychologists from the C.A.I.X.A. Project met with healthcare professionals, paediatricians, and oncology specialists to validate the interactive modules.",
-        "The session focused on neuropsychological analysis of gaming mechanics and evaluation of cognitive and emotional impacts of extended reality (XR) experiences in paediatric settings.",
-        "The clinical feedback gathered ensures precise calibration of visual stimuli and pedagogical narratives, providing a safe, informative, and engaging experience for young audiences."
-      ]
-    }
   }
 ]
